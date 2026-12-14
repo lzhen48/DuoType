@@ -1,0 +1,407 @@
+# 拼音	候选词	优先级	上下文提示词
+# 2 优先，1 补充，0 仅在对应语境中优先
+xianyanbao	显眼包	2	你 个 活脱脱
+fenweigan	氛围感	2	有 满满的 营造
+jiarenmen	家人们	2	哈喽 兄弟们
+fengkuangxingqisi	疯狂星期四	2	今天 肯德基
+fengsi	疯四	2	今天 肯德基 吃
+fengsi	封死	0	通道 门 路 彻底
+baodebaode	包的包的	2	
+baojinbi	爆金币	2	给我 游戏 老登
+ahashike	啊哈时刻	2	
+xiaohongshu	小红书	2	刷 发 看 上
+xiaohongshu	小红薯	0	吃 烤 蒸 买
+douyin	抖音	2	刷 看 拍
+yuanshen	原神	2	玩 启动 米哈游 游戏
+yuanshen	元神	0	修炼 出窍 修仙
+wangzherongyao	王者荣耀	2	玩
+neijuan	内卷	2	公司 拒绝 好
+neijuan	内眷	0	家中 家里的
+tangping	躺平	2	想 直接 选择 准备
+tangping	烫平	0	衣服 衬衫 熨斗 把它 布料
+bailan	摆烂	2	想 决定 开始 直接
+bailan	白兰	0	花 种 玉兰
+pofang	破防	2	直接 让我 我 被 瞬间 真的
+juejuezi	绝绝子	2	简直 真是
+shekong	社恐	2	我是 资深 有点
+sheniu	社牛	2	真是 纯纯的
+shesi	社死	2	大型 当场 直接 好
+niuma	牛马	2	打工 上班 当
+qingxujiazhi	情绪价值	2	提供 给足 满满的
+dagongren	打工人	2	早安 上班 当
+songchigan	松弛感	2	好有 有 满满的
+hongwen	红温	2	直接 真的 气得 快要 打到
+moyu	摸鱼	2	上班 工作 偷偷 在 想
+moyu	墨鱼	0	吃 新鲜 炒 干锅 海鲜
+moyu	魔域	0	网游 征战 重返
+chigua	吃瓜	2	在线 围观 前排 一起
+shangtou	上头	1	太 好 有点 令人 越看越
+banwei	班味	2	一身 这股 好重 上班 下班
+banwei	班委	0	竞选 选举 担任 当选
+banwei	版位	0	广告 网页 排版
+dazi	搭子	1	饭 吃饭 旅游 健身 游戏 咖啡 上班 找个 找 个 电影 运动 学习 跑步 逛街 球 旅行 一起 gym travel lunch
+dazi	打字	0	练习 电脑 键盘 输入法 拼音 提高 速度 正在 学会 盲打 typing keyboard
+dazi	大字	0	毛笔 写个 练书法 写几个
+hajimi	哈基米	2	小猫 可爱 猫猫
+manbo	曼波	1	哈基米 猫
+ainilaoji	爱你老己	2	
+laoji	老己	1	爱你
+shuilingling	水灵灵	2	
+shuilinglingde	水灵灵地	2	
+renjigan	人机感	2	有 好强的
+huorengan	活人感	2	好有 有
+tougan	偷感	2	好重 有点 一股
+chouxiang	抽象	1	太 好 真
+chouxiangwenhua	抽象文化	2	
+dianzizhacai	电子榨菜	2	我的 下饭
+jingshenneihao	精神内耗	2	停止 拒绝
+neihao	内耗	2	停止 拒绝 反复
+fafengwenxue	发疯文学	2	
+yinyangguaiqi	阴阳怪气	2	
+caotaibanzi	草台班子	2	巨大 一个
+tezhongbingshilvyou	特种兵式旅游	2	
+cuipidaxuesheng	脆皮大学生	2	
+renjianqingxing	人间清醒	2	
+baogaolaoshi	报告老师	1	
+fanersai	凡尔赛	2	太 真是 好
+fanersaiwenxue	凡尔赛文学	2	
+dayuanzhong	大冤种	2	纯纯的 我是 个
+yuanzhong	冤种	1	大 纯纯的
+xiaozhenzuotijia	小镇做题家	2	
+huashui	划水	2	上班 开会 摸鱼 在 偷偷
+gongjuren	工具人	2	被当作 当 个
+xiaochoujingshiwoziji	小丑竟是我自己	2	
+xiaosile	笑死了	2	
+xiaosiwole	笑死我了	2	
+xiaobuhuo	笑不活	2	
+xiaobuhuole	笑不活了	2	
+bengbuzhule	绷不住了	2	
+bengbuzhu	绷不住	2	真 有点 快
+zhenxiang	真香	2	实在 太 直呼
+zhenxiang	真相	0	事情 揭开 了解 事实 发现 查明 查出 寻找 还原
+wuyuzi	无语子	2	
+wuyuzhule	无语住了	2	
+wotainanle	我太难了	2	
+wotainanla	我太难啦	2	
+wozhendehuixie	我真的会谢	2	
+wohuixie	我会谢	2	
+wobulijie	我不理解	1	
+wofule	我服了	2	
+wozhendefule	我真的服了	2	
+wohaonan	我好难	2	
+wokule	我哭了	2	
+womengle	我懵了	2	
+wowule	我悟了	2	
+woliekaile	我裂开了	2	
+liekaile	裂开了	2	
+lihailewodege	厉害了我的哥	2	
+wodetian	我的天	2	
+wodetiana	我的天啊	2	
+wodemaya	我的妈呀	2	
+zundujiadu	尊嘟假嘟	2	
+zundu	尊嘟	1	
+jiadu	假嘟	1	
+jiarenmenshuidonga	家人们谁懂啊	2	
+shuidonga	谁懂啊	2	
+shuidong	谁懂	1	
+doudong	都懂	1	
+dongdedoudong	懂的都懂	2	
+nidongde	你懂的	2	
+youyishuoyi	有一说一	2	
+jiushishuo	就是说	2	
+zanmenjiushishuo	咱们就是说	2	
+zhendejiade	真的假的	2	
+zhenjiade	真假的	1	
+zhenyounide	真有你的	2	
+haojiahuo	好家伙	2	
+haojue	好绝	1	
+lipu	离谱	2	太 真 有点 好 实在
+tailipule	太离谱了	2	
+jiulipu	就离谱	2	
+zhalie	炸裂	2	真的 太 好
+yyds	永远的神	2	
+yongyuandeshen	永远的神	2	
+yeqinghui	爷青回	2	
+yeqingjie	爷青结	2	
+leimu	泪目	1	瞬间 看得 直接 让人
+leimu	类目	0	商品 产品 电商 选择 这些
+mengxin	萌新	2	我是 个 入坑
+laosiji	老司机	2	
+puxinnan	普信男	2	
+tianhuaban	天花板	1	行业 颜值 实力 美食 界的
+yanzhi	颜值	1	看 拼 高 提升 他的 她的 靠
+yanzhi	研制	0	开发 科研 自主 正在
+yanzhidandang	颜值担当	2	
+gaoqingshang	高情商	2	
+diqingshang	低情商	2	
+tuituitui	退退退	2	
+damei	达咩	1	不行
+damie	达咩	1	不行
+niubi	牛逼	1	真 太 这么
+aoligei	奥利给	2	
+lanshouxianggu	蓝瘦香菇	2	
+zhongcao	种草	2	被 给 安利 看了 成功
+bacao	拔草	2	想 准备 终于
+anli	安利	1	给你 强烈 疯狂 被 一波
+anli	案例	0	分析 项目 真实 教学 这个 经典
+rukeng	入坑	2	刚 欢迎 新人
+tuikeng	退坑	2	已经 准备 决定
+rugu	入股	1	赶紧 现在 快来
+chuquan	出圈	2	成功 爆火 一夜
+baohuo	爆火	2	突然 一夜 全网
+chupian	出片	1	好 拍照 这里 很
+daka	打卡	2	上班 下班 签到 旅游 来
+daka	大咖	0	行业 邀请 业内
+zhubo	主播	2	直播 这位 带货
+daihuo	带货	2	直播 主播 达人
+zhibodaihuo	直播带货	2	
+wanghong	网红	2	头部 一位
+duanshipin	短视频	2	刷 拍 看
+duanju	短剧	2	刷 追 看
+chiguaqunzhong	吃瓜群众	2	
+yingxiaohao	营销号	2	
+resou	热搜	2	上 微博 冲
+danmu	弹幕	2	发 看 开
+dingliu	顶流	2	一线 明星 绝对
+doubao	豆包	1	打开 问 用
+qunliao	群聊	2	微信 加入
+biaoqingbao	表情包	2	发 存 这个
+doutu	斗图	2	发群 微信 来
+renshe	人设	2	维持 立 他的 她的
+renshebengta	人设崩塌	2	
+fanche	翻车	2	又 直接 大型
+guanxuan	官宣	2	正式 刚刚 恋情
+fensi	粉丝	1	涨 明星 万 铁杆
+tuofen	脱粉	2	宣布
+quanfen	圈粉	2	被 无数
+fanchuan	反串	1	在
+fanquan	饭圈	2	
+erciyuan	二次元	2	
+erchuang	二创	2	同人 视频
+guichu	鬼畜	1	视频 音乐
+gonglue	攻略	1	旅游 游戏 做
+wangeng	玩梗	2	一直 别 大家
+jiegeng	接梗	2	会 特别会
+langeng	烂梗	2	个 这个
+regeng	热梗	2	网络 最近 什么
+gengtu	梗图	2	发
+zhenghuo	整活	2	开始 主播 直播
+fanzhuan	反转	1	剧情 惊天
+mingchangmian	名场面	2	经典
+gaoneng	高能	2	前方 全程
+gaoguangshike	高光时刻	2	
+shencaozuo	神操作	2	这是 什么
+shenhuifu	神回复	2	
+juesha	绝杀	2	最后
+juele	绝了	2	真是 简直
+qifei	起飞	1	直接 原地
+kedaole	磕到了	2	我 真的 好
+kejiyuhenhuo	科技与狠活	2	
+shenmeyisi	什么意思	1	
+shenmecaozuo	什么操作	2	
+shenmegui	什么鬼	2	
+mihuoxingwei	迷惑行为	2	
+huoliquankai	火力全开	2	
+laman	拉满	2	直接 效果 属性 情绪 期待
+qidaizhilaman	期待值拉满	2	
+nanie	拿捏	2	轻松 狠狠 直接
+yingkong	硬控	2	直接 被 完全
+yinghe	硬核	1	太 好 真 游戏
+yinghe	迎合	0	需要 去 为了 刻意
+linghunkaowen	灵魂拷问	2	
+shoubuliaole	受不了了	2	
+dianzan	点赞	2	给 记得
+yijiansanlian	一键三连	2	
+zixun	咨询	0	在线 电话
+zixun	资讯	0	新闻 科技 最新 数码
+huiyi	会议	0	参加 开 安排 明天的 线上 召开 工作 预定 预约 zoom team
+huiyi	回忆	0	童年 美好 珍贵 那些 往事 青春 充满 过去的 美好的 时代的 童年的 青春的
+shijian	时间	0	看 约个 几点 有 空闲 工作 具体 北京 确认 confirm
+shijian	事件	0	突发 紧急 新闻 热点 历史 安全 调查 report
+shijian	实践	0	社会 理论联系 付诸
+youxi	游戏	0	玩 打 电脑 手机 一款
+youxi	有戏	0	这事 还真 可能
+youjian	邮件	0	发送 查收 查看 一封 回 发
+youjian	右键	0	鼠标 单击 点击
+yisi	意思	0	什么 有点
+yisi	一丝	0	还有 带着
+shouji	手机	0	买 换 新款
+guanzhu	灌注	0	混凝土 水泥
+biancheng	编程	1	学习 写
+biancheng	变成	0	已经 可以 想要
+moxing	模型	1	大 语言 训练
+moxing	魔性	0	太 好 有点
+damoxing	大模型	2	语言 训练
+shengchengshi	生成式	2	
+rengongzhineng	人工智能	2	
+zhinengti	智能体	2	
+tishici	提示词	2	写 输入
+shenduqiusuo	深度求索	2	
+jushenzhineng	具身智能	2	
+suanli	算力	2	云 训练
+saibo	赛博	2	
+saibopengke	赛博朋克	2	
+yuanyuzhou	元宇宙	2	
+tongpin	同频	1	思维 精神
+duiqi	对齐	1	需求 目标 进度
+fupan	复盘	2	项目 工作 会议 赛后
+luodi	落地	1	项目 执行
+bihuan	闭环	2	业务 形成 管理
+zhuashou	抓手	1	工作 关键
+funeng	赋能	2	数字 科技 行业
+duibiao	对标	2	直接 产品
+paolu	跑路	1	想 赶紧
+jiwa	鸡娃	2	家长 教育
+fanxiangdaihuo	反向带货	2	
+fanxiangxiaofei	反向消费	2	
+xiaofeijiangji	消费降级	2	
+renjianzhenshi	人间真实	2	
+juexing	觉醒	1	意识
+nixi	逆袭	2	成功 人生
+zhiyu	治愈	1	好 很 超级
+qingsonggan	轻松感	2	
+anquangan	安全感	2	
+xingjiabi	性价比	2	
+gaoxingjiabi	高性价比	2	
+wuligan	无力感	2	
+canyugan	参与感	2	
+yishigan	仪式感	2	
+bianjiegan	边界感	2	
+shiyonggan	实用感	1	
+xingfugan	幸福感	2	
+peibangan	陪伴感	2	
+fancha	反差	2	
+fanchameng	反差萌	2	
+jingshenzhuangtai	精神状态	2	
+budongjiuwen	不懂就问	2	
+ganfan	干饭	2	一起 去 开始
+ganfanren	干饭人	2	
+meishiboke	美食博客	1	
+chibo	吃播	2	看 直播
+tandian	探店	2	视频 网红
+wanghongdaka	网红打卡	2	
+duansheli	断舍离	2	
+kaimanghe	开盲盒	2	
+manghe	盲盒	2	抽 买 开
+guzi	谷子	1	二次元 买 吃
+guzi	骨子	0	从 打心
+dongman	动漫	1	看
+touxiang	头像	1	换 微信
+touxiang	投降	0	宣布 举手 认输
+shangfen	上分	2	游戏 排位
+daifei	带飞	2	大佬 队友
+kaihei	开黑	2	一起 游戏 晚上
+zudui	组队	2	一起 游戏
+chedui	车队	1	开黑
+fanpan	翻盘	2	极限 逆风
+wangluoyanchi	网络延迟	2	
+tuifen	退粉	1	
+shenshou	神兽	1	家里
+weixinqun	微信群	2	
+qunyou	群友	2	
+dalao	大佬	2	请教 这位
+baipiao	白嫖	2	
+wudile	无敌了	2	
+lianmai	连麦	2	直播 主播
+kadian	卡点	1	视频 舞蹈
+chonglang	冲浪	1	网上 网络
+zaixianchigua	在线吃瓜	2	
+lanrenbao	懒人包	2	
+laotie	老铁	2	
+meimaobing	没毛病	2	
+laotieshuangji	老铁双击	2	
+shuangji	双击	1	老铁 鼠标
+pinglunqu	评论区	2	
+zhuiju	追剧	2	熬夜 在
+xiafan	下饭	1	特别 非常 视频
+xinfan	新番	1	动漫
+naodong	脑洞	2	开 你的
+naodongdakai	脑洞大开	2	
+haoshi	好事	0	这是
+haoshi	耗时	0	程序 操作
+shuangxiangbenfu	双向奔赴	2	
+shejiaoniubi	社交牛逼	1	
+danshengou	单身狗	2	
+tuodan	脱单	2	
+xiuenai	秀恩爱	2	
+chengbaole	承包了	1	
+gouliang	狗粮	1	撒 吃一波
+sagouliang	撒狗粮	2	
+tiangou	舔狗	2	
+zouxin	走心	2	太 很 好
+zaixiandeng	在线等	2	
+tingjide	挺急的	2	
+zaixiandengtingjide	在线等挺急的	2	
+shejiaokongju	社交恐惧	2	
+shuiqun	水群	2	上班 聊天
+zixingnaobu	自行脑补	2	
+naobu	脑补	2	自己 一下
+xiaochou	小丑	1	竟是
+xianyu	咸鱼	1	当 做条
+xianyu	闲鱼	0	上 在 挂 卖 买 二手
+duiwei	对味	1	很 这就
+dayigewenhao	打一个问号	2	
+zhenxiangguilv	真香定律	2	
+bumingjueli	不明觉厉	2	
+fengjin	封禁	1	账号
+pengyouquan	朋友圈	2	
+houlang	后浪	1	时代
+guafen	瓜分	1	一起
+neijuanhua	内卷化	2	
+foxi	佛系	2	比较 有点 太
+tangying	躺赢	2	
+ziwohejie	自我和解	2	
+yaoyaolingxian	遥遥领先	2	
+yingmale	赢麻了	2	
+shanghaixingbuda	伤害性不大	2	
+wuruxingjiqiang	侮辱性极强	2	
+menghuanliandong	梦幻联动	2	
+shenxianyanzhi	神仙颜值	2	
+shejiaoniubizheng	社交牛逼症	2	
+gaoxiao	搞笑	1	视频 超级
+chenjinshi	沉浸式	2	
+tiyangan	体验感	2	
+chuanbang	穿帮	1	电影 电视剧
+tianxuan	天选	1	
+tianxuandagongren	天选打工人	2	
+duanzishou	段子手	2	
+xiaohao	小号	1	账号 游戏
+shuaping	刷屏	2	
+liangle	凉了	1	彻底
+zhibojian	直播间	2	
+tanmu	弹幕	1	发 看 开
+renleidebeihuanbingbuxiangtong	人类的悲欢并不相通	2	
+tuokouxiu	脱口秀	2	
+jixianlache	极限拉扯	2	
+qiafan	恰饭	2	
+chaoai	超爱	1	
+wangzhe	王者	1	游戏
+haoxuan	好悬	1	
+saoma	扫码	1	支付
+wudi	无敌	1	真 太
+shoucan	手残	2	我 真
+bushi	不是	0	这 就 并 而
+bushi	不适	0	身体 感到 略有
+xiugou	修勾	2	可爱 小狗
+shengqian	省钱	0	为了 想
+shengqian	生前	0	去世 逝者 老人
+haoxiang	好香	0	闻着 尝着 真
+haoxiang	好像	0	我 你 他 她
+jiayou	加油	0	继续 一起
+jiayou	家有	0	我 你 他
+mofang	魔方	0	玩 拼 还原 三阶
+mofang	模仿	0	喜欢 表演
+fangjia	放假	0	学校 什么时候 国庆 明天
+fangjia	房价	0	楼市 北京 上海 城市
+xiangjiao	香蕉	0	吃 买 根
+xiangjiao	相交	0	直线 几何 两线
+shouru	收入	0	工资 增加 个人
+shoulu	收录	0	词库 词典 已经
+xiangmu	项目	0	工作 工程 开发
+xiangmu	橡木	0	家具 实木
+xianshi	现实	0	面对 回到 认清
+xianshi	显示	0	屏幕 电脑 这里 手机
+zhanghao	账号	0	登录 我的 注册
+zhanghao	张浩	0	同学 名叫
+gengxin	更新	0	软件 应用 版本 热词
+gengxin	庚辛	0	甲乙 丙丁

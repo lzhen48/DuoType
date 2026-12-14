@@ -1,0 +1,173 @@
+DuoType  |  Desktop and browser builds
+
+Extract the package to a writable directory. Run each command below from the
+extracted root, alongside src, build, browser-shell.html and duotype-preview.html.
+Keep the package directory separate from any deployed copy. The browser build
+writes to a sibling outputs directory and replaces its existing HTML of the same name.
+
+Windows desktop
+
+Use 64-bit Windows, PowerShell 7, Python 3 with pip, and the Windows .NET Framework
+4.x C# compiler with WPF. The build script expects the compiler under
+%SystemRoot%\Microsoft.NET\Framework64\v4.0.30319 and Zig 0.14.1 under compiler.
+Install the compiler package once, skipping the first command if it is already present.
+
+    python -m pip install --target .\compiler --no-deps ziglang==0.14.1
+    .\src\build.ps1
+
+The script runs src\make_terms.py to validate src\slang.tsv and generate
+build\slang.inc. It builds build\DuoType.dll from the native engine and Windows Text Services
+Framework code, then embeds it and Main.xaml in build\DuoType.exe. Launching the
+EXE opens the trial editor. Building and running the editor do not register the
+system input method. Installing that optional component requires administrator
+approval. Keep the matching EXE to remove that version of the keyboard.
+
+Desktop checks
+
+    $p = Start-Process -FilePath .\build\DuoType.exe -ArgumentList '--test' -WindowStyle Hidden -Wait -PassThru
+    $p.ExitCode
+    python .\src\test.py
+
+The WPF self-test returns 0 on success. On failure, inspect build\test-error.txt.
+The Python test needs 64-bit Python and a writable current-user registry. It loads
+the DLL directly, redirects HKCU for the test process to a temporary subkey, then
+restores the mapping and removes the test data. Neither test verifies cross-app
+TSF integration. To check that separately after installation, select DuoType in
+Windows and type shijian in an ordinary text field outside the preview.
+
+Browser
+
+The Python builder needs the two HTML templates, src\browser-*.js, src\frequent.txt, src\english-extra.txt,
+src\slang.tsv and the bundled build\words.bin, build\abbr.txt and build\en.txt.
+It reads the TSV directly for browser ranking and inlines all
+runtime assets into one HTML file. No web server, browser extension or npm install
+is needed.
+
+    python .\src\browser-build.py
+
+Open ..\outputs\New folder\DuoType-Browser.html in a modern browser. With Node.js
+20 or newer, run the optional engine probe and simulated editor tests.
+
+    node .\src\browser-test.cjs
+    node .\src\browser-dom-test.cjs
+
+The first prints candidate samples. The second checks typing, corrections, paging,
+selection and phrase memory with a simulated DOM. Test actual browser focus, layout
+and shortcut conflicts in the browser itself.
+
+Dictionary and data
+
+The bundled build files allow offline builds once the tools are available.
+The 405 rows in src\slang.tsv cover slang and homophones, with 713 contextual
+clues. Each data row contains a lowercase spelling, candidate, priority and
+optional space-separated clues, separated by tabs. A longer matching Chinese
+suffix wins. English clues must match a complete word. Priority 2 promotes a
+default, 1 supplies an alternative and 0 provides a boost for matching clues.
+The included build\words.bin contains 703 generated continuous-pinyin pairs.
+For example, zhaogefandazi can resolve to 找个饭搭子 without prior conversion.
+
+For optional dictionary regeneration, place the original PyPI Pinyin2Hanzi 0.1.1
+source archive at pinyin.tar.gz and the original first20hours/google-10000-english
+word list at english.txt in the package root. The script checks both SHA-256 values.
+
+    python .\src\lexicon.py
+
+This regenerates build\words.bin and build\abbr.txt. Retain the supplied build\en.txt
+for the browser. After editing src\slang.tsv, rerun lexicon.py to regenerate the
+continuous-pinyin pairs, then rebuild both targets. The desktop builder reuses
+an existing binary dictionary, so running the build alone only refreshes the
+direct TSV rankings.
+See Notices.txt for third-party terms.
+
+Public dictionary updates
+
+Desktop automatic checks are on by default. While the editor is running it
+evaluates the schedule on launch and hourly. Set the AutoHot preference to 0
+using the editor settings to opt out. The TSF component itself does not download
+data. CloudTerms.UpdateIfDue checks the last attempt, including failures.
+CloudTerms.Update performs a manual refresh even when automatic checks are off.
+The desktop validates the UTF-8 text and stages the inactive HotA or HotB cache
+under HKCU\Software\DuoType before switching the HotSlot DWORD.
+
+The browser starts offline on a fresh origin. Its optional auto-update switch,
+attempt timestamp and public cache use duotype.hot.v1.* independently of the
+personal dictionary. The page evaluates the schedule on load, when it becomes
+visible, and hourly while visible. The update panel reports version, spelling
+groups and check status when available. An automatic result may be applied on
+editor blur to avoid renumbering a visible candidate list.
+
+Both clients limit scheduled requests to once per 24 hours per stored profile.
+A manual check bypasses that interval and resets the clock. Neither schedules
+an external task. Both retain the previous cache on failed validation and reject
+older versions. Their sole network input is this public file. No typed strings,
+personal phrases or context preferences are included in requests.
+
+    https://raw.githubusercontent.com/alswl/rime-selected/master/selected.wangluoliuxingxinci.dict.yaml
+
+To test downloading and parsing the public file without publishing a cache,
+run the following optional commands. Supply a local UTF-8 sample as an argument
+to terms-test.exe if you want to test parsing offline.
+
+    $fx="$env:SystemRoot\Microsoft.NET\Framework64\v4.0.30319"
+    & "$fx\csc.exe" /nologo /target:exe /platform:x64 /codepage:65001 /out:build\terms-test.exe src\hot-test.cs src\CloudTerms.cs
+    .\build\terms-test.exe
+
+For the optional live end-to-end test, compile AutoTermsProbe.cs at the package
+root. Keep the probe executable beside the matching native DLL in build. Run
+from the package root so it can read src\slang.tsv.
+
+    & "$fx\csc.exe" /nologo /target:exe /platform:x64 /codepage:65001 /out:build\AutoTermsProbe.exe AutoTermsProbe.cs
+    .\build\AutoTermsProbe.exe .\build\DuoType.exe
+
+The probe redirects HKCU in its process to a temporary key. It makes three public
+requests to test scheduled and manual updates and simulated downgrade rejection.
+It checks throttling, both slots, preservation of the active cache, and native
+candidate gains on non-curated spellings, then restores HKCU and removes the
+temporary tree. The ordinary builds and offline checks do not require a live fetch.
+
+Personal data and ranking
+
+The desktop stores phrases and context preferences under HKCU\Software\DuoType
+in Phrases and Contexts. Browser personal memory is session-only by default.
+Optional persistent storage uses duotype.local.v2. Each spelling can retain
+up to 12 contexts. The context identifier is a 32-bit hash of the last one or
+two Han characters or the preceding lowercased English word. These lookup
+keys are unencrypted. Explicit local picks can override the default in the same
+context. Three matching picks across retained contexts can promote a candidate
+elsewhere, subject to pinned entries, local preferences and stronger clues.
+
+Personal dictionaries can be exchanged as plain JSON arrays with key, value,
+kind and count fields. Kinds P, C and A mean pinned, manually chosen and
+automatically learned. Context identifiers, settings and downloaded word lists
+stay out of the export. Keep personal data in a trusted location.
+
+Extended tests for this release
+
+Build both targets first. Use normal 64-bit Python without -O and Node.js 20+
+from the extracted root. No additional npm packages are required.
+
+    python src/quality.py
+    node src/browser-dom-test.cjs
+    node src/browser-hard-test.cjs
+    node src/browser-hot-test.cjs
+    $fx="$env:SystemRoot\Microsoft.NET\Framework64\v4.0.30319"
+    & "$fx\csc.exe" /nologo /codepage:65001 /out:build\hot-offline-test.exe src\hot-offline-test.cs src\CloudTerms.cs
+    .\build\hot-offline-test.exe
+
+The desktop --test invocation above also writes build\editor-tests.txt. The
+last two offline hot-term suites each accept one optional local copy of the
+public dictionary as a final argument to run one extra assertion per platform.
+
+quality.py runs src/challenge.py for after (1,581 main rows), boundary (111
+adversarial splits), blind (40 frozen examples) and english (10,016 words).
+It compares the exact input and reference checksums and reports any losses
+against src/quality-baseline.json. A clean exit means no additional misses.
+Use the JSON output in build to examine ranking and timings for each row.
+The blind examples were held out when evaluating this release. They now
+serve as regression cases. Reserve new examples before future tuning.
+
+The two candidate engines use session-free defaults for this benchmark.
+The Node adapter emulates input controls. It cannot measure browser painting.
+Protected inputs expect zero suggestions. Random inputs only check structural
+safety and undo. A synthetic typo can form a different legitimate word.
+Comparisons on those cases measure recovery of the original word alone.

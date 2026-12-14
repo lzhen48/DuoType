@@ -1,0 +1,3 @@
+# Preserve the exact bytes of build templates and test fixtures on Windows.
+* -text
+*.bin binary

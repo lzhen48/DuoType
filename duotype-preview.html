@@ -1,0 +1,267 @@
+<div id="duotype-pinyin" class="viz-dotted-background">
+<style>
+#duotype-pinyin{--ink:light-dark(#192524,#edf6f5);--sub:light-dark(#566769,#afc1c1);--surface:light-dark(#fff,#202525);--weak:light-dark(#f4f7f6,#293130);--edge:light-dark(#d9e1df,#434d4b);--teal:light-dark(#08665b,#87dec7);--tint:light-dark(#def4ed,#163e35);--key:light-dark(#fff,#11302a);font:14px/1.5 "Segoe UI","Microsoft YaHei UI",sans-serif;color:var(--ink);padding:14px 8px;container-type:inline-size}
+#duotype-pinyin *{box-sizing:border-box}
+#duotype-pinyin .app{max-width:690px;margin:auto;background:var(--surface);border:1px solid var(--edge);border-radius:18px;overflow:hidden;box-shadow:0 3px 12px light-dark(#142d2310,#0002)}
+#duotype-pinyin .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#duotype-pinyin header{padding:15px 18px;gap:10px}
+#duotype-pinyin .brand{font-weight:650;letter-spacing:-.3px;font-size:17px}
+#duotype-pinyin .mark{display:flex;align-items:center;justify-content:center;background:var(--teal);color:var(--key);width:32px;height:32px;border-radius:10px}
+#duotype-pinyin .sub{color:var(--sub);font-size:13px}
+#duotype-pinyin .push{margin-left:auto}
+#duotype-pinyin button{font:inherit;color:var(--ink);background:var(--weak);border:1px solid transparent;cursor:pointer;min-height:34px;padding:5px 11px;border-radius:9px;max-width:100%;overflow-wrap:anywhere}
+#duotype-pinyin button:hover{border-color:var(--teal)}
+#duotype-pinyin .quiet{font-size:13px;color:var(--sub);background:none;padding:4px 7px}
+#duotype-pinyin button.main{background:var(--teal);color:var(--key);font-weight:500}
+#duotype-pinyin textarea{display:block;resize:none;overflow:hidden;width:100%;padding:16px 18px;min-height:120px;line-height:1.65;font-family:inherit;font-size:18px;letter-spacing:.05px;color:var(--ink);background:var(--surface);border:none;border-block:1px solid var(--edge);border-radius:0;caret-color:var(--teal)}
+#duotype-pinyin textarea:focus{outline:2px solid var(--teal);outline-offset:-2px}
+#duotype-pinyin .deck{padding:12px 16px;min-height:62px}
+#duotype-pinyin .wordbox{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#duotype-pinyin .choice{display:flex;align-items:center;justify-content:flex-start;gap:10px;min-width:0;font-size:17px;text-align:left;padding:8px 12px}
+#duotype-pinyin .choice::before{content:attr(data-number);font-size:13px;font-variant-numeric:tabular-nums;opacity:.82}
+#duotype-pinyin .guide{display:flex;flex-wrap:wrap;gap:5px 10px;align-items:center;width:100%}
+#duotype-pinyin .guide button{min-height:32px}
+#duotype-pinyin .guide .toggle{font-size:13px;color:var(--teal);background:var(--tint)}
+#duotype-pinyin .guide .keytips{font-size:13px;color:var(--sub);flex:1 1 185px}
+#duotype-pinyin .corrected{font-size:13px;color:var(--teal);overflow-wrap:anywhere}
+#duotype-pinyin .wordbox .choice:hover{border-color:var(--teal)}
+@container(max-width:440px){#duotype-pinyin .wordbox .choice{font-size:16px;gap:5px;padding:7px}#duotype-pinyin .wordbox.long{grid-template-columns:1fr}}
+#duotype-pinyin .strip{padding:12px 16px;background:var(--weak);border-top:1px solid var(--edge)}
+#duotype-pinyin .memory{color:var(--teal);font-weight:550}
+#duotype-pinyin .saved{margin-top:9px}
+#duotype-pinyin .saved button{background:var(--surface);border-color:var(--edge);font-size:13px}
+#duotype-pinyin .saved button:hover{color:var(--teal);border-color:currentColor}
+#duotype-pinyin .saved:empty{display:none}
+#duotype-pinyin .suggestion{font-size:16px}
+#duotype-pinyin .replay{color:var(--teal);background:var(--tint)}
+#duotype-pinyin [hidden]{display:none}
+#duotype-pinyin .hint{font-size:12px;margin-left:9px;opacity:.88}
+@container(max-width:440px){#duotype-pinyin .sub.lang{display:none}#duotype-pinyin .deck,#duotype-pinyin .strip,#duotype-pinyin header{padding:10px}#duotype-pinyin textarea{font-size:16px;padding:12px}}
+@media(pointer:coarse){#duotype-pinyin button{min-height:44px}}
+</style>
+<section class="app" aria-label="DuoType mixed-language typing test">
+<header class="row"><span class="mark"><i data-lucide="languages" aria-hidden="true"></i></span><span class="brand">DuoType</span><span class="sub lang">English · 简体中文</span><button class="quiet push" id="dt-example">换个例句</button><button class="quiet" id="dt-clear">清空输入</button></header>
+<textarea id="dt-input" aria-label="中英文混合试打" placeholder="输入英文或拼音…" rows="2" autocomplete="off" autocapitalize="off" spellcheck="false">Let's confirm the shijian</textarea>
+<div class="row deck" id="dt-candidates" aria-live="polite"></div>
+<div class="strip">
+<div class="row"><span class="memory">常用词</span><span id="dt-count" class="sub"></span><button id="dt-forget" class="quiet push" hidden>清除记忆</button></div>
+<div id="dt-saved" class="row saved"></div>
+</div>
+</section>
+<script>
+(()=>{
+const host=document.getElementById('duotype-pinyin'),q=id=>host.querySelector('#dt-'+id);
+const input=q('input'),deck=q('candidates'),saved=q('saved'),sample=input.value;
+const en=new Set('DATA_EN'.split(' ')),words=new Map(),pairs=new Map();
+for(const line of 'DATA_ZH'.split(' ')){
+const [,key,w,cost,base]=line.match(/^([a-z]+)([^0-9]+)([0-9]+),([0-9]+)$/);
+if(!words.has(key))words.set(key,[]);
+words.get(key).push([w,+cost,+base]);
+}
+for(const v of 'DATA_PAIRS'.split(' '))pairs.set(v.slice(0,2),+v.slice(2));
+let history=new Map(),recent=null,ime=false;
+let expanded=false,active=0,dismissed=false,forced=false,example=0;
+const samples=[sample,'今天的 huiyi','Now i am typing in english, xianzaiwoxiangyongzhongwen','shi','nihaoo'];
+function resetMenu(){expanded=false;active=0;dismissed=false;forced=false}
+const restore=s=>{
+const items=s?.privateContent?.phrases;
+if(Array.isArray(items))history=new Map(items.filter(r=>Array.isArray(r)&&r.length===2&&/^[a-z]{1,40}$/.test(r[0])&&/^[一-鿿]{1,12}$/.test(r[1]?.v)&&Number.isInteger(r[1]?.n)&&r[1].n>0).slice(0,48));
+};
+restore(window.openai?.widgetState);
+function persist(){
+if(window.openai?.setWidgetState)window.openai.setWidgetState({modelContent:null,privateContent:{phrases:[...history].slice(-48)}}).catch(()=>{});
+}
+window.addEventListener('openai:set_globals',e=>{const s=e.detail?.globals?.widgetState;if(s){restore(s);render()}});
+function exact(key,force=false){
+if(!key||key.length>96)return [];
+const known=history.get(key);
+if(!known&&!force&&(en.has(key)||key.length<2))return [];
+const beams=Array.from({length:key.length+1},()=>[]);beams[0].push(['',0]);
+for(let i=0;i<key.length;i++){
+if(!beams[i].length)continue;
+for(let j=i+1;j<=Math.min(i+30,key.length);j++){
+const k=key.slice(i,j),group=words.get(k);
+if(!group)continue;
+for(const [w,cost,base] of group){
+const h=history.get(k),bonus=h?.v===w&&(h.n>=2||h.chosen)?(h.chosen?750:170)+65*Math.min(10,h.n):0;
+for(const [s,c] of beams[i]){
+const pair=pairs.get(s.slice(-1)+w[0]);
+let delta=!s?0:pair===undefined?310:Math.trunc((pair-base)*.75);
+if(w.length>1)delta=Math.trunc(delta/3);
+const sum=c+cost+Math.max(-1000,delta)-bonus;
+const list=beams[j],v=s+w;
+if(list.length===9&&list[8][1]<=sum)continue;
+const idx=list.findIndex(z=>z[0]===v);
+if(idx!==-1){if(list[idx][1]<=sum)continue;list.splice(idx,1)}
+list.push([v,sum]);list.sort((a,b)=>a[1]-b[1]);if(list.length>9)list.pop();
+}
+}
+}
+}
+const list=beams[key.length];
+if(!force&&!known&&list.length&&list[0][1]>=list[0][0].length*2200+180)return [];
+return [...new Set([known?.v,...list.map(z=>z[0])].filter(Boolean))].slice(0,9);
+}
+const frequent='DATA_FREQ'.split(' ');
+function difference(a,b){
+let i=0;while(i<a.length&&i<b.length&&a[i]===b[i])i++;
+if(a.length===b.length){
+if(a===b)return 0;
+if(a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2))return 5;
+return a.slice(i+1)===b.slice(i+1)?2:0;
+}
+if(a.length>b.length)return a.slice(i+1)===b.slice(i)?(i&&a[i]===a[i-1]?10:3):0;
+return a.slice(i)===b.slice(i+1)?3:0;
+}
+function decode(key,force=false){
+const raw=exact(key,force);
+if(force||key.length<4||key.length>96||en.has(key)||history.has(key)||frequent.includes(key)||(raw.length&&words.has(key)))return raw;
+let max=0,best=null,attempts=0;
+for(const word of frequent){
+for(let n=word.length-1;n<=word.length+1;n++){
+for(let i=0;i+n<=key.length;i++){
+if(i===1||i+n===key.length-1)continue;
+const d=difference(key.slice(i,i+n),word);
+if(!d||(raw.length&&(d<5||n!==key.length)))continue;
+const score=(key.length===n?100:0)+word.length*4+d;
+if(score<=max||attempts>=24)continue;
+const fixed=key.slice(0,i)+word+key.slice(i+n);
+const list=exact(fixed);attempts++;
+if(list.length){max=score;best=list;best.fixed=fixed}
+}
+}
+}
+if(!best)return raw;
+if(raw.length&&!best.includes(raw[0]))best.splice(1,0,raw[0]);
+best.length=Math.min(9,best.length);
+return best;
+}
+const marks={' ':'',',':'，','.':'。','?':'？','!':'！',';':'；',':':'：'};
+function current(){
+const end=input.selectionStart;
+if(end!==input.selectionEnd||/[a-zA-Z0-9_]/.test(input.value.charAt(end)))return null;
+const match=input.value.slice(0,end).match(/(?:^|[\s一-鿿，。？！；：、“”‘’（）【】—,;!?(])([a-z]+)$/);
+if(!match)return null;
+const key=match[1];return {key,start:end-key.length,end,choices:dismissed?[]:decode(key,forced)};
+}
+function learn(key,v,chosen=false){
+if(key.length>40||v.length>12)return;
+const last=history.get(key);history.delete(key);
+history.set(key,{v,n:last?.v===v?last.n+1:1,chosen:chosen||!!last?.chosen});
+if(history.size>48)history.delete(history.keys().next().value);
+persist();
+}
+function put(start,end,v){resetMenu();input.setRangeText(v,start,end,'end');input.focus();input.setSelectionRange(start+v.length,start+v.length)}
+function commit(t,v,mark='',chosen=false){
+if(!v)return;
+const prev=history.get(t.key);
+put(t.start,t.end,v+mark);
+recent={...t,v,prev,mark,stop:t.start+v.length+mark.length};
+learn(t.key,v,chosen);render();
+}
+function undo(){
+if(!recent)return;const r=recent;
+if(r.prev)history.set(r.key,r.prev);else history.delete(r.key);
+put(r.start,r.stop,r.raw||r.key);recent=null;persist();render();
+}
+function button(parent,name,fn,style='',tip=''){
+const b=document.createElement('button');b.type='button';b.textContent=name;b.className=style;
+if(tip){const small=document.createElement('span');small.textContent=tip;small.className='hint';b.append(small)}
+b.onmousedown=e=>e.preventDefault();b.onclick=fn;parent.append(b);return b;
+}
+function ranked(){return [...history].sort((a,b)=>b[1].n-a[1].n)}
+function completion(t){return t&&t.key.length>=2&&ranked().find(([k,h])=>k!==t.key&&k.startsWith(t.key)&&h.n>=2)}
+function expand(t,entry){
+if(!entry)return;
+commit({...t,key:entry[0],raw:t.key,choices:[entry[1].v]},entry[1].v);
+}
+function move(delta,count){
+if(!expanded){expanded=true;active=0}
+else if(active+delta>=0&&active+delta<count)active+=delta;
+render();
+}
+function showChoices(t){
+const list=t.choices;
+if(active>=list.length)active=0;
+if(list.fixed){const note=document.createElement('span');note.className='corrected';note.textContent='拼音纠错  '+t.key+' → '+list.fixed;deck.append(note)}
+const grid=document.createElement('div');grid.className='wordbox'+(list[0].length>5?' long':'');
+grid.setAttribute('role','group');grid.setAttribute('aria-label','候选词');
+for(const [i,v] of list.slice(0,expanded?9:3).entries()){
+const b=button(grid,v,()=>commit(t,v,'',true),i===active?'choice main':'choice');
+b.setAttribute('aria-label',(i+1)+' '+v);b.setAttribute('data-number',String(i+1));b.setAttribute('aria-pressed',String(i===active));
+}
+deck.append(grid);
+const line=document.createElement('div');line.className='guide';
+const tips=document.createElement('span');tips.className='keytips';
+tips.textContent=expanded?'↑ ↓ ← → 移动 · 数字选词 · 空格确认':'方向键展开 · 数字选词 · 空格确认';
+line.append(tips);
+if(list.length>3)button(line,expanded?'收起 ↑':'展开 '+list.length+' 个候选 ↓',()=>{expanded=!expanded;active=0;input.focus();render()},'toggle');
+button(line,'保留原文',()=>{dismissed=true;active=0;expanded=false;input.focus();render()},'quiet','Esc');
+deck.append(line);
+}
+function render(){
+input.style.height='auto';input.style.height=(input.scrollHeight+2)+'px';
+deck.replaceChildren();saved.replaceChildren();
+const t=current();
+if(recent&&input.selectionStart===recent.stop){
+const r=recent;
+button(deck,'撤销',undo,'replay','⌫');
+const note=document.createElement('span');note.className='sub';note.style.overflowWrap='anywhere';note.textContent='已选「'+r.v+'」';deck.append(note);
+}else if(t){
+const entry=completion(t);
+if(entry)button(deck,entry[1].v,()=>expand(t,entry),'replay','F9');
+if(t.choices.length)showChoices(t);
+else if(decode(t.key,true).length||dismissed)button(deck,'查词',()=>{dismissed=false;forced=decode(t.key).length===0;expanded=true;active=0;input.focus();render()},'replay');
+}
+if(!deck.childElementCount){
+const s=document.createElement('span');s.className='sub';s.textContent='试试拼音';deck.append(s);
+for(const k of ['shi','huiyi','nihaoo'])button(deck,k,()=>{const i=input.selectionStart;put(i,input.selectionEnd,(i&&/[a-zA-Z]$/.test(input.value.slice(0,i))?' ':'')+k);recent=null;render()});
+}
+q('count').textContent=history.size===0?'选过的词会优先显示':'已记住 '+history.size+' 个词';
+q('forget').hidden=history.size===0;
+for(const [key,h] of ranked().slice(0,5)){
+const b=button(saved,h.v,()=>{const start=input.selectionStart;commit({key,raw:input.value.slice(start,input.selectionEnd),start,end:input.selectionEnd,choices:decode(key,true)},h.v)},'', '×'+h.n);
+b.setAttribute('aria-label',key+' • '+h.v+' • '+h.n);
+}
+}
+input.onkeydown=e=>{
+if(ime||e.isComposing||e.ctrlKey||e.altKey||e.metaKey)return;
+if(e.key==='Backspace'&&recent&&input.selectionStart===recent.stop&&input.selectionEnd===recent.stop){e.preventDefault();undo();return}
+const t=current();
+if(!t)return;
+if(t.choices.length&&!e.shiftKey){
+const delta={ArrowLeft:-1,ArrowRight:1,ArrowUp:-3,ArrowDown:3}[e.key];
+if(delta){e.preventDefault();if(!e.repeat||expanded)move(delta,t.choices.length);return}
+if(e.key==='Escape'){e.preventDefault();dismissed=true;expanded=false;active=0;render();return}
+if(/^[1-9]$/.test(e.key)&&t.choices[+e.key-1]){e.preventDefault();commit(t,t.choices[+e.key-1],'',true);return}
+if(e.key==='Enter'){e.preventDefault();commit(t,t.choices[active],'',true);return}
+}
+if(e.key==='F9'&&completion(t)){e.preventDefault();expand(t,completion(t));return}
+if(e.shiftKey&&e.key===' '){e.preventDefault();put(t.end,t.end,' ');recent=null;render();return}
+if(Object.hasOwn(marks,e.key)&&t.choices.length){e.preventDefault();commit(t,t.choices[active],marks[e.key],expanded||forced)}
+};
+input.oncompositionstart=()=>{ime=true};
+input.oncompositionend=()=>{ime=false;recent=null;resetMenu();render()};
+input.oninput=e=>{
+recent=null;if(ime||e.isComposing)return;
+if(e.inputType==='insertText'&&(Object.hasOwn(marks,e.data)||/^[1-9]$/.test(e.data))&&input.selectionStart>0&&input.value[input.selectionStart-1]===e.data){
+const inserted=input.selectionStart-1;
+const original=input.value;input.value=original.slice(0,inserted)+original.slice(inserted+1);
+input.setSelectionRange(inserted,inserted);const t=current();
+const digit=/^[1-9]$/.test(e.data),idx=digit?+e.data-1:active;
+if(t?.choices[idx]){commit(t,t.choices[idx],marks[e.data]||'',digit||expanded);return}
+input.value=original;input.setSelectionRange(inserted+1,inserted+1);
+}resetMenu();render();
+};
+input.onselect=()=>{if(recent&&(input.selectionStart!==recent.stop||input.selectionEnd!==recent.stop))recent=null;resetMenu();render()};
+let firstClick=true;
+input.onclick=()=>{if(firstClick&&input.value===sample&&input.selectionStart===input.selectionEnd)input.setSelectionRange(sample.length,sample.length);firstClick=false;input.onselect()};
+input.onkeyup=e=>{if(['Home','End','ArrowRight','ArrowLeft','ArrowUp','ArrowDown'].includes(e.key)&&(!expanded||e.shiftKey||e.ctrlKey))input.onselect()};
+function loadText(text){resetMenu();input.value=text;recent=null;input.setSelectionRange(text.length,text.length);input.focus();render()}
+q('example').onclick=()=>loadText(samples[example=(example+1)%samples.length]);q('clear').onclick=()=>loadText('');
+q('forget').onclick=()=>{history.clear();recent=null;resetMenu();persist();render()};
+input.setSelectionRange(sample.length,sample.length);render();
+})();
+</script>
+</div>
+

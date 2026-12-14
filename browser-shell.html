@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src https://raw.githubusercontent.com/alswl/rime-selected/master/selected.wangluoliuxingxinci.dict.yaml; base-uri 'none'; form-action 'none'">
+<title>DuoType · 浏览器试打</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f7f6;color:#132e2c;font:15px/1.55 'Segoe UI','Microsoft YaHei UI',sans-serif}
+main{max-width:900px;margin:0 auto;padding:clamp(20px,6vh,68px) 24px 38px}
+header,.line,footer,.examples{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{margin-bottom:36px}
+header strong{font-size:23px;letter-spacing:-.65px}
+.logo{color:white;background:#0b665d;width:43px;height:43px;display:grid;place-items:center;border-radius:13px;font-weight:600;font-size:19px;letter-spacing:-1px}
+.right{margin-left:auto}
+.badge{background:#deeee9;color:#0b6257;font-size:13px;padding:6px 12px;border-radius:24px}
+h1{font-size:clamp(23px,3vw,31px);font-weight:600;margin:0;letter-spacing:-.6px}
+p{margin:8px 0 22px;color:#4d6661}
+.pad{position:relative;border:1px solid #cedbd6;background:white;border-radius:16px;box-shadow:0 4px 15px #14383406}
+.pad:focus-within{border-color:#53958c;box-shadow:0 0 0 3px #0879690e}
+.type{padding:22px 24px;font:20px/1.85 'Segoe UI','Microsoft YaHei UI',sans-serif;white-space:pre-wrap;overflow-wrap:break-word;border:0;letter-spacing:0;tab-size:4}
+textarea{width:100%;min-height:clamp(244px,37vh,355px);resize:vertical;background:transparent;display:block;outline:0;color:#193431;caret-color:#07866d}
+#mirror{position:absolute;top:0;left:0;visibility:hidden;pointer-events:none;overflow:hidden}
+.bar{display:flex;align-items:center;gap:10px;border-top:1px solid #e5ebe8;margin:0 20px;padding:11px 0;flex-wrap:wrap;color:#49625f;font-size:13px}
+button{font:inherit;border:0;padding:7px 12px;color:#164c47;border-radius:7px;background:#eff4f2;cursor:pointer}
+button:hover{background:#dcebe6}
+button:focus-visible{outline:2px solid #03786b;outline-offset:2px}
+.plain{background:transparent;font-size:13px}
+.pop{position:absolute;z-index:5;background:white;border:1px solid #a9b2b9;box-shadow:0 5px 15px #0c253122;padding:5px;border-radius:3px;color:#15252e;max-width:calc(100% - 12px)}
+.pop[hidden]{display:none}
+.pop .caption{font-size:12px;color:#4c5a62;padding:2px 6px 5px;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.caption button{margin-left:auto;background:none;color:#2b638f;padding:1px 4px}
+.wordbox{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.choice{padding:7px 10px;display:flex;align-items:center;gap:9px;font-size:16px;color:#131e26;background:white;border-radius:1px;min-width:0;text-align:left}
+.choice i{font-style:normal;font-size:12px;opacity:.85}
+.choice span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.choice:hover{background:#e8f3fd}
+.main,.main:hover{background:#096cb9;color:white}
+.examples{margin:24px 0 18px;gap:8px;font-size:14px}
+.examples span{margin-right:4px;color:#536c67}
+.examples button{background:white;border:1px solid #dbe5e2}
+.examples button:hover{border-color:#258376}
+footer{border-top:1px solid #dbe4df;padding:16px 0;color:#506863;font-size:13px;gap:12px 21px}
+kbd{font:13px 'Segoe UI',sans-serif;background:white;border:1px solid #d1ddd8;border-bottom-width:2px;padding:2px 6px;border-radius:5px;margin-right:3px}
+.fine{font-size:13px;color:#607670;margin:4px 0 0}
+.modes{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px;font-size:14px;align-items:center}
+.modes button,select{background:white;border:1px solid #d5dfdc;color:#23443e;border-radius:7px;padding:6px 10px;font:inherit}
+button[aria-pressed=true]:not(.choice){background:#d9efe9;border-color:#66aa99;color:#074f43}
+.modes button:hover,select:hover{border-color:#66aa99}
+.caption .nav{display:flex;gap:1px;margin-left:auto;align-items:center}
+.nav button{font-size:14px;padding:0 5px;margin:0}
+.nav button:disabled{opacity:.35}
+.pop .caption{justify-content:space-between}
+.pop .caption>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.pop .caption button{margin:0}
+.pop .chosen{font-size:13px;padding:5px 6px;color:#075591;overflow-wrap:anywhere}
+.pop .chosen:empty{display:none}
+dialog{padding:22px;border:1px solid #d4e4de;border-radius:16px;box-shadow:0 18px 48px #102e2d30;width:min(540px,94vw);color:#1a3531;max-height:88vh}
+dialog::backdrop{background:#142f3240}
+dialog h2{font-size:21px;margin:0}
+dialog h3{font-size:16px;margin:14px 0 6px}
+dialog .actions{margin-top:14px}
+dialog label{display:flex;align-items:center;gap:8px;min-width:0}
+dialog input[type=checkbox]{accent-color:#0b665d;width:17px;height:17px}
+dialog input[type=text]{padding:9px 10px;border:1px solid #bccfca;border-radius:7px;font:inherit;color:inherit;min-width:0;flex:1}
+dialog .toggles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+dialog .opts label{justify-content:space-between}
+dialog .opts select{min-width:100px}
+button.ok{background:#08665b;color:white}
+.entries{max-height:220px;overflow:auto;margin-top:10px}
+.entries .entry{border-top:1px solid #e2eae7;padding:7px 1px;display:flex;align-items:center;gap:6px;overflow-wrap:anywhere;font-size:14px}
+.entry button{flex-shrink:0;font-size:13px;padding:5px}
+.entry b{color:#096a60;font-weight:600;max-width:30%}
+.err{color:#a53515;margin:10px 0 0;font-size:13px}
+.err:empty{display:none}
+header{margin-bottom:23px}
+.bar #status{overflow-wrap:anywhere}
+#helper{font-size:13px;overflow-wrap:anywhere;padding:4px 7px;max-width:100%}
+@media(max-width:560px){main{padding:20px 14px}header{margin-bottom:20px}.type{padding:14px;font-size:18px}.choice{padding:9px 6px;gap:5px}.pop .caption{font-size:11px}.bar{margin:0 10px}footer{gap:12px}dialog{padding:15px}.modes button,.modes select{padding:5px 8px;font-size:13px}.modes .right{margin-left:0}dialog .opts{grid-template-columns:1fr}dialog .line{gap:6px}.toggles{font-size:14px}header .badge{font-size:12px}}
+</style></head>
+<body><main id="duotype-pinyin">
+<header><span class="logo">Aa</span><strong>DuoType</strong><span class="badge right">浏览器试用版</span></header>
+<h1>中英文混合输入</h1>
+<p>直接输入英文、拼音或简拼。方向键展开候选，按数字选词。</p>
+<div class="modes"><select id="language" aria-label="输入模式"><option value="auto">智能混输</option><option value="zh">中文优先</option><option value="en">纯英文</option></select>
+<select id="marks" aria-label="标点模式"><option value="auto">自动标点</option><option value="zh">中文标点</option><option value="en">英文标点</option></select>
+<button id="name" aria-pressed="false">人名</button><button id="code" aria-pressed="false">编程</button>
+<button class="right" id="dictOpen">词典</button><button id="settingsOpen">设置</button></div>
+<section class="pad" id="pad">
+<textarea class="type" id="dt-input" aria-label="中英文试打区" placeholder="试试输入 Let's confirm the shijian" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+<div class="type" id="mirror" aria-hidden="true"></div>
+<div id="dt-candidates" aria-label="拼音候选" class="pop" aria-live="polite" hidden></div>
+<div class="bar"><span id="status" aria-live="polite">英文 + 简体中文</span><button id="undo" hidden>撤销转换</button><button id="helper" hidden></button><button class="plain right" id="dt-clear">清空输入</button></div>
+</section>
+<div class="examples"><span>载入例句</span><button data-v="Let's confirm the shijian">时间 / 事件</button><button data-v="今天的 huiyi">会议 / 回忆</button><button data-v="Now i am typing in english, xianzaiwoxiangyongzhongwen">长句混输</button><button data-v="找个饭dazi">语境热词</button><button data-v="zhognwen">拼音纠错</button><button data-v="wsm">简拼</button><button data-v="zongwen">模糊音</button><button data-v="shi">翻页</button></div>
+<footer><span><kbd>↑ ↓ ← →</kbd> 展开和移动</span><span><kbd id="selectHint">1–9</kbd> 选词</span><span><kbd id="confirmHint">Space</kbd> 确认</span><span><kbd>Alt + ← →</kbd> 改拼音</span><span><kbd>− / =</kbd> 翻页</span><span><kbd>Esc</kbd> 保留原文</span></footer>
+<div class="line"><p class="fine" id="note">仅在本页试打区生效。默认不在浏览器中保存词典。</p><button class="plain right" id="remember">记住本行</button></div>
+<dialog id="settings"><div class="line"><h2>输入设置</h2><button class="plain right" data-close>关闭</button></div>
+<div class="toggles" id="toggles"></div><p class="fine">手动选词后，下次遇到相似语境会优先推荐。开启整句学习后，按回车换行可记住中英混合短句。开启本机保存后，设置和个人词典会以明文保存在当前浏览器中。请勿输入敏感信息。</p>
+<h3>更新热词</h3>
+<div class="line"><label><input type="checkbox" id="hotAuto">自动检查热词更新（每天一次）</label><button id="hotNow" type="button" class="right">立即更新</button></div>
+<p class="fine">默认离线。更新时从 GitHub 下载公开词表，不上传输入内容或个人词典。此开关单独保存，立即生效。</p>
+<span class="fine" id="hotStatus" role="status"></span>
+<h3>自定义快捷键</h3><div id="hotkeys" class="toggles opts"></div>
+<p class="fine">方向键始终可展开候选。部分功能键可能被浏览器或系统占用。</p>
+<div id="error" role="alert" class="err"></div><div class="line actions"><button id="restore">恢复默认</button><button id="apply" class="ok right">应用设置</button></div></dialog>
+<dialog id="dictionary"><div class="line"><h2>个人词典</h2><button data-close class="plain right">关闭</button></div>
+<p class="fine">保存拼音或简拼和对应的中英文短句。输入前几个字母即可补全。导出时只包含词条，不含语境记录。</p>
+<div class="line actions"><input type="text" id="alias" placeholder="简拼，例如 bwc" aria-label="拼音或简拼" maxlength="40"><input id="text" type="text" placeholder="帮我 check 一下" aria-label="词条" maxlength="80"><button id="pin" class="ok">保存</button></div>
+<div class="line actions"><input type="text" id="filter" placeholder="筛选词条" aria-label="筛选词条"><span id="total"></span></div>
+<div id="entries" class="entries"></div><div class="line actions"><button id="export">导出 JSON</button><button id="import">导入 JSON</button><input id="file" type="file" hidden accept=".json"><button id="forget" class="plain right">清空词典</button></div>
+<div id="dictNote" class="fine" role="status"></div></dialog>
+</main>
+<script>
+/*ENGINE*/
+</script>
+</body></html>

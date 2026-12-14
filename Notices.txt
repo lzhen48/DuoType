@@ -1,0 +1,50 @@
+DuoType uses a derived offline dictionary from Pinyin2Hanzi 0.1.1.
+https://github.com/letiantian/Pinyin2Hanzi
+https://pypi.org/project/Pinyin2Hanzi/0.1.1/
+
+MIT License
+Copyright (c) Letian Sun and Pinyin2Hanzi contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+English word list for personal use
+https://github.com/first20hours/google-10000-english
+Data files are derived from the *Google Web Trillion Word Corpus*, as described by [Thorsten Brants and Alex Franz](http://googleresearch.blogspot.com/2006/08/all-our-n-gram-are-belong-to-you.html), and distributed by the [Linguistic Data Consortium](http://www.ldc.upenn.edu/Catalog/CatalogEntry.jsp?catalogId=LDC2006T13). Subsets of this corpus distributed by [Peter Novig](http://norvig.com/ngrams/). Corpus editing and cleanup by Josh Kaufman.
+
+Educational and personal/research use of this data is permitted under the LDC license, Norvig's MIT license for his contributions, and US fair use doctrine. I do not recommend using this data for commercial purposes without licensing it from the Linguistic Data Consortium.
+
+Additional offline terms
+The DuoType supplement contains 405 slang and homophone entries with 713
+context clues in src/slang.tsv. The compiled dictionary also includes 703
+generated pairs for matching continuous pinyin. These work offline.
+
+Public hot-word updates for desktop and browser
+https://github.com/alswl/rime-selected/blob/master/selected.wangluoliuxingxinci.dict.yaml
+The upstream file is downloaded separately and cached on the local device.
+The source file credits the Sogou dictionary. See the upstream project for
+its current data provenance and terms.
+
+Automatic checks default to on while the desktop editor runs. In a fresh
+browser profile, automatic checks are optional and run only while the page
+is visible. The browser saves this choice and the public cache separately
+from the personal dictionary. The settings in each edition allow manual
+refreshes and control scheduled checks, normally once per 24 hours.
+Updates request a fixed GitHub URL without sending typed text, personal
+entries or context hashes. Normal network metadata such as the caller's
+IP address is visible to the download service.

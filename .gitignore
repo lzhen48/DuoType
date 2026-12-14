@@ -1,0 +1,32 @@
+# Reproducible build products and local toolchains
+/build/*
+!/build/words.bin
+!/build/en.txt
+!/build/abbr.txt
+/compiler/
+/zig-global/
+/zig-local/
+__pycache__/
+*.pyc
+*.obj
+*.exe
+*.dll
+*.pdb
+*.zip
+/pinyin.tar.gz
+/english.txt
+/hot-sample.txt
+/dist/
+/outputs/
+
+# Local settings and private dictionaries
+.env
+.env.*
+*.local.json
+*.user
+*.log
+/.vs/
+/.vscode/
+/personal/
+*.json
+!/src/quality-baseline.json

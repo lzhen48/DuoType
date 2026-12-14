@@ -1,0 +1,176 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="DuoType · 中英混输" WindowStartupLocation="CenterScreen" Background="#F2F6F5" Foreground="#193831" FontFamily="Microsoft YaHei UI, Segoe UI" FontSize="14" Width="852" Height="712" MinWidth="674" MinHeight="604" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+ <Window.Resources>
+  <Style TargetType="Button">
+   <Setter Property="Padding" Value="14,8"/><Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Background" Value="#E7F1EE"/><Setter Property="Foreground" Value="#1A5F54"/>
+   <Setter Property="FontWeight" Value="SemiBold"/>
+   <Setter Property="HorizontalContentAlignment" Value="Center"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+    <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="7" x:Name="face">
+     <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
+    </Border>
+    <ControlTemplate.Triggers>
+    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="face" Property="Opacity" Value=".78"/></Trigger>
+    <Trigger Property="IsPressed" Value="True"><Setter TargetName="face" Property="Opacity" Value=".6"/></Trigger>
+    <Trigger Property="IsEnabled" Value="False"><Setter TargetName="face" Property="Opacity" Value=".42"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style TargetType="TextBox"><Setter Property="Background" Value="White"/><Setter Property="Foreground" Value="#1A302D"/><Setter Property="BorderBrush" Value="#BCCFCB"/><Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="Padding" Value="9,6"/></Style>
+  <Style TargetType="ComboBox"><Setter Property="MinWidth" Value="104"/><Setter Property="Padding" Value="9,5"/><Setter Property="VerticalContentAlignment" Value="Center"/></Style>
+  <Style TargetType="CheckBox"><Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="Cursor" Value="Hand"/><Setter Property="Margin" Value="0,5,10,5"/></Style>
+  <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Background" Value="#096A5D"/><Setter Property="Foreground" Value="White"/></Style>
+  <Style x:Key="Nav" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+    <Setter Property="Margin" Value="4,0,0,0"/><Setter Property="Background" Value="Transparent"/><Setter Property="Padding" Value="15,8"/>
+    <Style.Triggers><Trigger Property="Tag" Value="selected"><Setter Property="Background" Value="#D8EBE6"/><Setter Property="Foreground" Value="#07574C"/></Trigger></Style.Triggers>
+  </Style>
+  <Style x:Key="Small" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+    <Setter Property="Padding" Value="10,6"/><Setter Property="Margin" Value="5,0,0,0"/><Setter Property="FontSize" Value="13"/>
+  </Style>
+  <Style x:Key="Candidate" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+   <Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="Focusable" Value="False"/>
+   <Setter Property="Background" Value="#F1F5F4"/><Setter Property="Foreground" Value="#193F38"/>
+   <Setter Property="Padding" Value="9,6"/><Setter Property="Margin" Value="2"/>
+   <Style.Triggers><Trigger Property="Tag" Value="selected"><Setter Property="Background" Value="#08695B"/><Setter Property="Foreground" Value="#FFFFFF"/></Trigger></Style.Triggers>
+  </Style>
+  <Style x:Key="Panel" TargetType="Border"><Setter Property="CornerRadius" Value="14"/><Setter Property="Background" Value="White"/><Setter Property="Padding" Value="20"/><Setter Property="BorderBrush" Value="#D9E5E2"/><Setter Property="BorderThickness" Value="1"/></Style>
+  <Style x:Key="Heading" TargetType="TextBlock"><Setter Property="FontSize" Value="18"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
+  <Style x:Key="Hint" TargetType="TextBlock"><Setter Property="Foreground" Value="#526D68"/><Setter Property="FontSize" Value="13"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="TextWrapping" Value="Wrap"/></Style>
+  <Style x:Key="Field" TargetType="TextBlock" BasedOn="{StaticResource Hint}"><Setter Property="Margin" Value="0,0,0,6"/></Style>
+ </Window.Resources>
+ <Grid Margin="24,18">
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <DockPanel Margin="0,0,0,16">
+   <Border Width="46" Height="46" CornerRadius="13" Background="#08695B" Margin="0,0,12,0"><TextBlock Text="Aa" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="White" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="21"/></Border>
+   <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+    <Button Name="EditorTab" Style="{StaticResource Nav}" Content="试打" Tag="selected"/>
+    <Button Name="MemoryTab" Style="{StaticResource Nav}" Content="个人词库"/>
+    <Button Name="SettingsTab" Style="{StaticResource Nav}" Content="设置"/>
+   </StackPanel>
+   <StackPanel><TextBlock FontSize="22" FontFamily="Segoe UI" FontWeight="SemiBold" Text="DuoType"/><TextBlock Name="ModeLabel" Foreground="#54716B" FontSize="13" Text="中英混输  ·  本地处理"/></StackPanel>
+  </DockPanel>
+  <Border Name="EditorPage" Grid.Row="1" Style="{StaticResource Panel}">
+   <DockPanel>
+    <DockPanel LastChildFill="False" DockPanel.Dock="Top">
+     <TextBlock Text="中英混输" Style="{StaticResource Heading}"/>
+     <Button Name="Copy" DockPanel.Dock="Right" Content="复制" Style="{StaticResource Primary}" Padding="15,6" Margin="6,0,0,0"/>
+     <Button Name="Clear" DockPanel.Dock="Right" Content="清空" Style="{StaticResource Small}"/>
+     <Button Name="Remember" DockPanel.Dock="Right" Content="记住本行" Style="{StaticResource Small}"/>
+     <Button Name="Expand" DockPanel.Dock="Right" Focusable="False" Content="查词" Style="{StaticResource Small}"/>
+    </DockPanel>
+    <WrapPanel DockPanel.Dock="Top" Margin="0,9,0,6">
+     <CheckBox Name="English" Content="纯英文" ToolTip="暂停拼音转换"/>
+     <CheckBox Name="Names" Content="人名优先" ToolTip="优先显示人名候选"/>
+     <CheckBox Name="Code" Content="代码模式" ToolTip="保护英文、文件名与代码"/>
+     <CheckBox Name="Learning" Content="学习选词" ToolTip="关闭后不再学习，仍可用已保存的词条"/>
+    </WrapPanel>
+    <WrapPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+     <TextBlock Text="试试" Margin="0,0,6,0" Style="{StaticResource Hint}"/>
+     <Button Name="Example" Style="{StaticResource Small}" Content="中英混输"/>
+     <Button Name="Example2" Style="{StaticResource Small}" Content="huiyi"/>
+     <Button Name="Example3" Style="{StaticResource Small}" Content="shi"/>
+     <Button Name="Example4" Style="{StaticResource Small}" Content="wsm"/>
+     <Button Name="Example5" Style="{StaticResource Small}" Content="nihaoo"/>
+    </WrapPanel>
+    <TextBlock DockPanel.Dock="Bottom" Name="Shortcuts" Margin="0,5,0,0" Style="{StaticResource Hint}" Text="方向键展开并移动      1–9 选词      空格确认      Esc 关闭"/>
+    <TextBlock DockPanel.Dock="Bottom" Name="Tip" Foreground="#08695B" Margin="0,10,0,0" FontSize="14" TextTrimming="CharacterEllipsis" />
+    <Grid Name="Surface" ClipToBounds="True">
+     <TextBox Name="Editor" InputMethod.IsInputMethodEnabled="False" FontFamily="Segoe UI, Microsoft YaHei UI" FontSize="20" AcceptsReturn="True" TextWrapping="Wrap" Padding="15,12,15,18" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto"/>
+     <Canvas Name="Anchor">
+      <Border Name="Deck" Visibility="Collapsed" Background="White" BorderBrush="#BBD5CE" BorderThickness="1" CornerRadius="10" Padding="6,5,6,6">
+       <Border.Effect><DropShadowEffect Color="#1A3530" ShadowDepth="3" Direction="270" Opacity=".15" BlurRadius="12"/></Border.Effect>
+       <StackPanel>
+        <DockPanel Margin="3,0,3,4">
+         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Name="Pages">
+          <Button Name="Previous" Focusable="False" ToolTip="上一页  −" Content="‹" FontFamily="Segoe UI" FontSize="17" Padding="9,0"/>
+          <TextBlock Name="PageCount" FontFamily="Segoe UI" FontSize="13" Margin="8,0" VerticalAlignment="Center"/>
+          <Button Name="Next" Focusable="False" ToolTip="下一页  +" Content="›" FontFamily="Segoe UI" FontSize="17" Padding="9,0"/>
+         </StackPanel>
+         <TextBlock Name="Caption" VerticalAlignment="Center" FontSize="13" Foreground="#486A62" TextTrimming="CharacterEllipsis" Margin="0,2,6,2"/>
+        </DockPanel>
+        <UniformGrid Name="Candidates" Columns="3" AutomationProperties.Name="拼音候选词"/>
+       </StackPanel>
+      </Border>
+     </Canvas>
+    </Grid>
+   </DockPanel>
+  </Border>
+  <Border Name="MemoryPage" Grid.Row="1" Style="{StaticResource Panel}" Visibility="Collapsed">
+   <DockPanel>
+    <DockPanel DockPanel.Dock="Top">
+     <Button Name="Forget" DockPanel.Dock="Right" Style="{StaticResource Small}" Foreground="#984336" Background="#FFF0ED" Content="清空词库"/>
+     <Button Name="Export" DockPanel.Dock="Right" Style="{StaticResource Small}" Content="导出"/>
+     <Button Name="Import" DockPanel.Dock="Right" Style="{StaticResource Small}" Content="导入"/>
+     <TextBlock Name="MemoryTitle" Style="{StaticResource Heading}" Text="个人词库"/>
+    </DockPanel>
+    <TextBlock DockPanel.Dock="Top" Margin="0,9,0,12" Style="{StaticResource Hint}" Text="可将 bw 设为「帮我 check 一下」。选中词条可编辑，删除时会一并清除对应的上下文偏好。"/>
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+     <TextBlock Text="搜索" Margin="0,0,12,0" Style="{StaticResource Hint}"/><TextBox Name="Search" MaxLength="80" AutomationProperties.Name="按拼音或词条搜索"/>
+    </DockPanel>
+    <Grid DockPanel.Dock="Bottom" Margin="0,16,0,0">
+     <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="4*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+     <StackPanel Margin="0,0,10,0"><TextBlock Style="{StaticResource Field}" Text="拼音或缩写"/><TextBox Name="Pinyin" InputMethod.IsInputMethodEnabled="False" MaxLength="40" ToolTip="1 到 40 个英文字母"/></StackPanel>
+     <StackPanel Grid.Column="1" Margin="0,0,10,0"><TextBlock Text="输出词句" Style="{StaticResource Field}"/><TextBox Name="Hanzi" MaxLength="80" ToolTip="最多 80 个字符"/></StackPanel>
+     <Button Name="Save" Grid.Column="2" Content="保存" VerticalAlignment="Bottom" Style="{StaticResource Primary}" Margin="0,0,8,0"/>
+     <Button Name="Delete" Grid.Column="3" Content="删除" VerticalAlignment="Bottom"/>
+    </Grid>
+    <Grid>
+     <ListBox Name="Words" BorderThickness="0" HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+      <ListBox.ItemTemplate><DataTemplate><Grid Margin="3,6">
+       <Grid.ColumnDefinitions><ColumnDefinition Width="4*"/><ColumnDefinition Width="2*"/><ColumnDefinition Width="76"/><ColumnDefinition Width="66"/></Grid.ColumnDefinitions>
+       <TextBlock Text="{Binding Value}" FontSize="15" TextTrimming="CharacterEllipsis" ToolTip="{Binding Value}" Foreground="#1C3C36"/>
+       <TextBlock Text="{Binding Key}" Grid.Column="1" TextTrimming="CharacterEllipsis" ToolTip="{Binding Key}" Foreground="#45685F" Margin="10,0,8,0"/>
+       <TextBlock Text="{Binding Label}" Grid.Column="2" Style="{StaticResource Hint}"/>
+       <TextBlock Text="{Binding Uses}" Grid.Column="3" Style="{StaticResource Hint}" HorizontalAlignment="Right"/>
+      </Grid></DataTemplate></ListBox.ItemTemplate>
+     </ListBox>
+     <TextBlock Name="Empty" Text="在试打区选词，或在下方添加常用词。" VerticalAlignment="Center" HorizontalAlignment="Center" Style="{StaticResource Hint}" IsHitTestVisible="False"/>
+    </Grid>
+   </DockPanel>
+  </Border>
+  <Border Name="SettingsPage" Grid.Row="1" Style="{StaticResource Panel}" Visibility="Collapsed">
+   <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="0,0,12,0">
+     <DockPanel><TextBlock Text="输入偏好" Style="{StaticResource Heading}"/>
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"><TextBlock Text="标点" Style="{StaticResource Hint}" Margin="0,0,10,0"/>
+       <ComboBox Name="Punctuation" AutomationProperties.Name="标点模式"><ComboBoxItem Content="自动"/><ComboBoxItem Content="中文"/><ComboBoxItem Content="英文"/></ComboBox>
+      </StackPanel>
+     </DockPanel>
+     <WrapPanel Margin="0,10,0,3">
+      <CheckBox Name="Short" Content="简拼"/>
+      <CheckBox Name="Fuzzy" Content="模糊音"/>
+      <CheckBox Name="Correct" Content="纠正拼音"/>
+      <CheckBox Name="LearnLines" Content="学习中英混合句"/>
+     </WrapPanel>
+     <TextBlock Style="{StaticResource Hint}" Text="「学习选词」会根据前文记住选词偏好。开启混合句学习后，在试打区回车换行会保存中英混合句及缩写。"/>
+     <Separator Margin="0,11"/>
+     <DockPanel><Button Name="ResetKeys" Content="恢复默认" DockPanel.Dock="Right" Style="{StaticResource Small}"/>
+      <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" Margin="0,0,8,0">
+       <TextBlock Text="数字选词" Style="{StaticResource Hint}" Margin="0,0,8,0"/>
+       <ComboBox Name="NumpadOnly" AutomationProperties.Name="数字选词">
+        <ComboBoxItem Content="数字行和小键盘 1–9"/><ComboBoxItem Content="仅小键盘 1–9"/>
+       </ComboBox>
+      </StackPanel>
+      <TextBlock Text="快捷键" Style="{StaticResource Heading}"/></DockPanel>
+     <UniformGrid Columns="3" Name="KeyBindings" Margin="0,8,0,6"/>
+     <TextBlock Style="{StaticResource Hint}" Text="同一个键只能分配一次。用 Alt + ← / → 修改拼音，− / + 翻页，Shift + 空格保留原文。"/>
+     <Separator Margin="0,11"/>
+     <DockPanel>
+      <Button Name="Update" DockPanel.Dock="Right" Content="更新热词" Style="{StaticResource Small}"/>
+      <CheckBox Name="AutoHot" DockPanel.Dock="Right" Content="自动更新热词" />
+      <TextBlock Text="专属网络流行语词库" VerticalAlignment="Center" FontWeight="SemiBold"/>
+     </DockPanel>
+     <TextBlock Style="{StaticResource Hint}" Margin="0,4,0,0" Text="内置词库可离线使用。自动更新仅在桌面应用运行时进行，通常每天一次。只下载公开词库，不上传输入内容或个人词库。"/>
+     <TextBlock Name="HotStatus" Style="{StaticResource Hint}" Foreground="#08695B" Margin="0,4,0,0" Text="内置词库可用"/>
+     <TextBlock Name="HotResult" Style="{StaticResource Hint}" Visibility="Collapsed" Margin="0,3,0,0" />
+     <Separator Margin="0,11"/>
+     <DockPanel><Button Name="Setup" DockPanel.Dock="Right" VerticalAlignment="Center" Content="安装键盘" Style="{StaticResource Small}"/>
+      <StackPanel><TextBlock FontWeight="SemiBold" Text="Windows 输入法 · 实验功能"/><TextBlock Style="{StaticResource Hint}" Margin="0,4,6,0" Text="可选安装，需管理员权限。仅支持兼容的 64 位应用。"/></StackPanel>
+     </DockPanel>
+    </StackPanel>
+   </ScrollViewer>
+  </Border>
+  <TextBlock Name="Status" Grid.Row="2" Margin="3,12,0,0" Style="{StaticResource Hint}" Text="试打模式 · 无需安装，输入内容在本机处理。"/>
+ </Grid>
+</Window>
