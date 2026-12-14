@@ -55,9 +55,10 @@ static bool fetchScope(const wchar_t* key,ScopeTable& table){
     for(const auto& row:table.rows)if(row.token&&(row.word[24]||!han(row.word)||row.hits<1||row.hits>999999))return false;
     return true;
 }
+static bool topicKey(const wchar_t* key);
 static bool localOnly(const wchar_t* key,const Entry& e){
     if(e.kind!='A')return false;
-    if(termList(key))return true;
+    if(termList(key)||topicKey(key))return true;
     DWORD bytes=0;
     return RegGetValueW(HKEY_CURRENT_USER,scopes,key,RRF_RT_REG_BINARY,NULL,nullptr,&bytes)==ERROR_SUCCESS&&bytes==sizeof(ScopeTable);
 }

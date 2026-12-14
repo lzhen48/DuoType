@@ -1,6 +1,8 @@
 # Reproducible build products and local toolchains
 /build/*
 !/build/words.bin
+!/build/local-lm.bin
+!/build/talk.tsv
 !/build/en.txt
 !/build/abbr.txt
 /compiler/

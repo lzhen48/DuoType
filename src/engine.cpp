@@ -151,7 +151,8 @@ struct Beam {
         best[pos].cost=cost;best[pos].n=prev.n+len;wcscpy(best[pos].text,tmp);
     }
 };
-static int exact(const wchar_t* key,int force,Choices* out,int useMemory){
+#include "local-lm.h"
+static int exact(const wchar_t* key,int force,Choices* out,int useMemory,const Window* prior=nullptr){
     if(!out||!validKey(key))return 0;
     int len=(int)wcslen(key);
     char ascii[MAXKEY+1]={};
@@ -221,6 +222,7 @@ static int exact(const wchar_t* key,int force,Choices* out,int useMemory){
         }
     }
     bool confident=last.size&&(last.best[0].cost < last.best[0].n*2200+180);
+    if(prior&&confident&&!known)LocalLM{}.rerank(last,*prior);
     if(force||known||confident)for(int j=0;j<last.size&&n<OPTIONS;j++){
         if(!known||wcscmp(saved.value,last.best[j].text))wcscpy(out->text[n++],last.best[j].text);
     }
@@ -242,9 +244,9 @@ static int difference(const wchar_t* a,int n,const wchar_t* b,int m){
     }
     return !wmemcmp(a+i,b+i+1,n-i)?3:0;
 }
-static int corrected(const wchar_t* key,int force,Choices* out,int useMemory){
+static int corrected(const wchar_t* key,int force,Choices* out,int useMemory,const Window* prior=nullptr){
     if(!out||!validKey(key))return 0;
-    int n=exact(key,force,out,useMemory),len=(int)wcslen(key);
+    int n=exact(key,force,out,useMemory,prior),len=(int)wcslen(key);
     if(n>0&&len>=10&&scopeLatin(out->text[0][wcslen(out->text[0])-1]))return n;
     if(len<4||force||(useMemory&&!Preference(L"Correct",1)))return n;
     char raw[MAXKEY+1]={};for(int i=0;i<len;i++)raw[i]=(char)key[i];
@@ -316,6 +318,7 @@ static int mixedBoundary(const wchar_t* input,int n,int memory){
     // Require a real leading word. A web dictionary also contains short
     // strings (ss, pl, ix...) which are not evidence of English by themselves.
     static const char* leads=" app api add let now ask can see set get try fix do ";
+    static const char* abbreviations=" bug log pdf doc sql git web zip url ppt mac ios vpn cpu gpu usb ";
     static const char* joins=" i a am is in me my we us an to it do for you the ";
     auto contains=[&](const char* list,int i,int j){
         char pattern[26]={' '};memcpy(pattern+1,token+i,j-i);pattern[j-i+1]=' ';
@@ -340,7 +343,7 @@ static int mixedBoundary(const wchar_t* input,int n,int memory){
         }
         for(int j=i+1;j<=i+22&&j<=n;j++){
             Bytes p=part(i,j);
-            if((j-i>=4&&p&&p[1]&&!*p)||contains(leads,i,j)||(i&&contains(joins,i,j))){
+            if((j-i>=4&&p&&p[1]&&!*p)||contains(leads,i,j)||(i&&contains(joins,i,j))||(!i&&contains(abbreviations,i,j))){
                 // A shared word such as "can" can lead an English sequence,
                 // but a complete pinyin prefix cannot itself end that sequence.
                 if(!english[j]||english[j]>english[i]+1)english[j]=english[i]+1;

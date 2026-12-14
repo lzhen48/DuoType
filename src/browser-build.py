@@ -1,4 +1,5 @@
-import base64,json
+import base64,json,sys
+from lm_data import topics, model
 from pathlib import Path
 def read(p):return Path(p).read_text(encoding='utf-8-sig')
 def slang():
@@ -12,13 +13,19 @@ def slang():
 s=read('duotype-preview.html')
 s=s[s.index('function exact('):s.index('const marks=')]
 s=s.replace('list.length===9&&list[8]','list.length===27&&list[26]').replace('list.length>9','list.length>27').replace('.slice(0,9)','.slice(0,27)').replace('function decode(key','function correct(key')
-s=s.replace('function exact(key,force=false)','function exact(key,force=false,allowPartial=false)')
+s=s.replace('function exact(key,force=false)','function exact(key,force=false,allowPartial=false,lmBefore=null)')
+s=s.replace('return [...new Set([known?.v,...list.map', 'if(lmBefore!==null&&!known)localModel.rerank(list,lmBefore);\nreturn [...new Set([known?.v,...list.map')
 s=s.replace('if(!key||key.length>96)','if(!key||key.length>maxPinyin)')
 s=s.replace('of beams[i])','of beams[i].slice(0,key.length>64?3:key.length>32?4:9))')
 s=s.replace('const list=beams[key.length];','const list=beams[key.length];\nif(allowPartial&&!list.length&&!known)return partialCandidates(key,beams);')
 s=s.replace('if(!force&&!known&&(en.has(key)||key.length<2))return [];','')
 s=s.replace('history.get(', 'generalChoice(')
 s=read('src/browser-engine.js').replace('/*EXACT*/',s).replace('DATA_SLANG',slang())
+assert 'localModel.rerank(list,lmBefore)' in s
+s=s.replace('/*LOCAL_LM*/', read('src/browser-lm.js')).replace('DATA_LM',base64.b64encode(model()).decode('ascii')).replace('DATA_TOPICS',json.dumps(topics(),ensure_ascii=False))
+if '--without-lm' in sys.argv:
+ assert 'function score(prefix,word){' in s
+ s=s.replace('function score(prefix,word){','function score(prefix,word){return word.length>=4?semanticBonus(word):0;')
 for n in ['en','abbr','freq']:
  t=read('src/frequent.txt' if n=='freq' else 'build/'+n+'.txt').strip()
  if n=='en':t+=' '+' '.join(read('src/english-extra.txt').split())

@@ -38,7 +38,7 @@ try{
  if(cfg&&cfg.prefs?.save&&checkConfig(cfg.prefs)){history=readRows(cfg.words);restoreContexts(history,cfg.contexts);prefs=cfg.prefs;stored=true}
 }catch{}
 function persist(){
- id('note').textContent='离线热词 '+hotRows.length+' 条 · '+(prefs.save?'个人词典已保存在当前浏览器。':'刷新后将清空试打记忆。');
+ id('note').textContent='本地语言模型 · 离线热词 '+hotRows.length+' 条 · '+(prefs.save?'个人词典已保存在当前浏览器。':'刷新后将清空试打记忆。');
  try{
   if(prefs.save){localStorage.setItem(identity,JSON.stringify({prefs,words:serialize(),contexts:contextRows()}));stored=true}
   else if(stored){localStorage.removeItem(identity);stored=false}

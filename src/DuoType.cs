@@ -174,7 +174,7 @@ partial class DuoType {
  void ModeLabel(){
   string[] labels={"纯英文","人名优先","代码模式"};
   for(int i=0;i<3;i++)Find<CheckBox>(modeNames[i]).Content=labels[i]+"  "+KeyName(keys[i]);
-  Find<TextBlock>("ModeLabel").Text=IsOn("Code")?"代码模式  ·  本地处理":IsOn("English")?"纯英文  ·  本地处理":IsOn("Names")?"人名优先  ·  本地处理":"中英混输  ·  本地处理";
+  Find<TextBlock>("ModeLabel").Text=IsOn("Code")?"代码模式  ·  本地处理":IsOn("English")?"纯英文  ·  本地处理":IsOn("Names")?"人名优先  ·  本地处理":"中英混输  ·  本地语言模型";
  }
  int Number(RegistryKey db,string name,int fallback){
   object v=db==null?null:db.GetValue(name);

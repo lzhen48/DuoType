@@ -40,6 +40,26 @@ The upstream file is downloaded separately and cached on the local device.
 The source file credits the Sogou dictionary. See the upstream project for
 its current data provenance and terms.
 
+Offline language model and conversational phrases
+
+Mandarin sentences by Tatoeba contributors, language code cmn.
+https://tatoeba.org/en/downloads
+https://downloads.tatoeba.org/exports/per_language/cmn/cmn_sentences.tsv.bz2
+CC BY 2.0 FR
+https://creativecommons.org/licenses/by/2.0/fr/
+
+HKAllen, Cantonese-Chinese Parallel Corpus, data-wiki.json, zh field.
+https://huggingface.co/datasets/HKAllen/cantonese-chinese-parallel-corpus
+CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/
+
+DuoType segments the Chinese text, simplifies the Mandarin sentences and
+extracts short conversational phrase counts from that subset. Both sources
+contribute to the quantized character prediction model. The packaged files
+contain model parameters and derived dictionary data. The full training
+corpora and personal editor history are excluded. The training scripts record
+the exact source snapshot hashes used for this preview.
+
 Automatic checks default to on while the desktop editor runs. In a fresh
 browser profile, automatic checks are optional and run only while the page
 is visible. The browser saves this choice and the public cache separately

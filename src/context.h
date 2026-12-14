@@ -184,6 +184,7 @@ static int lookupToken(const wchar_t* before,int start,int force,Choices* out,in
     if(saved)rank.append(learned.value);
     if(meal)rank.append(L"餐");
     if(scoped)rank.append(habitual(preferences));
+    if(!code&&!names&&priorHan)rank.append(topicalChoice(key,context));
     if(first)for(const Term* t=first;t->key&&!wcscmp(t->key,key);++t)
         if(t->priority==2)rank.append(t->value);
     Choices basic={},initial={},fuzzy={},hot={};
@@ -197,7 +198,7 @@ static int lookupToken(const wchar_t* before,int start,int force,Choices* out,in
     // first unless a multi-character fuzzy reading is much more common.
     if(!force&&f&&wcslen(fuzzy.text[0])>1&&fuzzyCost<2350&&fuzzyCost+640<literalCost)
         rank.append(fuzzy.text[0]);
-    b=corrected(key,force||contextWord||names,&basic,useMemory);
+    b=corrected(key,force||contextWord||names,&basic,useMemory,code||names||rank.count?nullptr:&context);
     if(!b&&!rank.count&&!a&&!force&&(!useMemory||Preference(L"Correct",1)))
         b=multiRepair(key,&basic,useMemory);
     Ranked supplemental={&hot,0};

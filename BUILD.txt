@@ -38,7 +38,8 @@ Windows and type shijian in an ordinary text field outside the preview.
 Browser
 
 The Python builder needs the two HTML templates, src\browser-*.js, src\frequent.txt, src\english-extra.txt,
-src\slang.tsv and the bundled build\words.bin, build\abbr.txt and build\en.txt.
+src\slang.tsv, src\lm_data.py, src\lm-topics.tsv and the bundled build\words.bin,
+build\abbr.txt, build\local-lm.bin and build\en.txt.
 It reads the TSV directly for browser ranking and inlines all
 runtime assets into one HTML file. No web server, browser extension or npm install
 is needed.
@@ -163,11 +164,56 @@ adversarial splits), blind (40 frozen examples) and english (10,016 words).
 It compares the exact input and reference checksums and reports any losses
 against src/quality-baseline.json. A clean exit means no additional misses.
 Use the JSON output in build to examine ranking and timings for each row.
-The blind examples were held out when evaluating this release. They now
-serve as regression cases. Reserve new examples before future tuning.
+The original 40 examples were held out for v0.1.0-preview. They now serve as
+regression cases. Reserve fresh examples before future tuning.
 
 The two candidate engines use session-free defaults for this benchmark.
 The Node adapter emulates input controls. It cannot measure browser painting.
 Protected inputs expect zero suggestions. Random inputs only check structural
 safety and undo. A synthetic typo can form a different legitimate word.
 Comparisons on those cases measure recovery of the original word alone.
+
+Local model and v0.2.0-preview comparison
+
+The packaged model and dictionary support both builds without additional
+downloads or machine learning libraries. Use build\local-lm.bin as provided
+to reproduce this evaluation. Its SHA-256 is
+80d071916ce7e97a3229211893f4e5641e3b02983c8d458ddba791b4d5a7e30c.
+The desktop builder validates that model and creates the context tables from
+src\lm-topics.tsv and src\lm_data.py. The browser embeds the same assets.
+Keep build\talk.tsv and src\lm-phrases.txt when regenerating words.bin.
+
+Rebuilding the trained weights is optional. Use Windows with NumPy and
+PyTorch (tested with 2.6 and CUDA). Place the Tatoeba Mandarin sentences
+archive in ..\lmdata\cmn.tsv.bz2 and the HKAllen Chinese parallel data file
+in ..\lmdata\data-wiki.json. See Notices.txt for sources. The training script
+checks both input SHA-256 values and aborts if the public files have changed.
+Keep the original pinyin.tar.gz and english.txt described above. Work in a
+separate copy because training replaces the model and derived dictionaries.
+
+    python src/train_lm.py ../lmdata
+    python src/train_collocations.py ../lmdata
+    python src/lexicon.py
+
+The script trains for six epochs, selects by validation loss, folds the
+projection tables, quantizes the weights and applies a character frequency
+correction. Retraining on different hardware can change the weights.
+Rebuild both applications after regenerating any of these data files.
+
+For replication, build v0.1.0-preview separately from commit
+dad6eb05420d03e972bbcdfe384fd2526ad72f64. Place its build\DuoType.dll and
+build\browser.js in ..\baseline-lm. Build the new version as described above.
+Run the following in the new project root with 64-bit Python and Node.js 20+.
+
+    python src/lm_stability.py
+    python src/bench_compare.py --cases src/blind-120.tsv --baseline ../baseline-lm --out build/compare.json --sha256 c2113f329c81fe23f9fde8f669bb7a08496d11e2f905096da3706d678eb92444
+
+To isolate neural ranking, build a separate copy with .\src\build.ps1 -WithoutLM
+and python src/browser-build.py --without-lm. Keep the same new dictionary,
+topic cues and semantic bonuses. Put that pair of DLL and JS files in
+..\lm-off. Run the comparison from the full build as follows.
+
+    python src/bench_compare.py --cases src/blind-120.tsv --baseline ../lm-off --out build/ablation.json --sha256 c2113f329c81fe23f9fde8f669bb7a08496d11e2f905096da3706d678eb92444
+
+The 120 inputs are now public within this package. Use them for regression
+tests only. Keep future blind sets separate from training and development.

@@ -162,6 +162,29 @@ for item in 'zhaogefan找个饭 zhaoge找个 lianxi练习 woxiang我想 henyou�
     spelling=''.join(c for c in item if c.isascii())
     add(spelling,item[len(spelling):],6.9+1.4*(len(item)-len(spelling)-2))
 print('Added',len(bundles),'context pairs for continuous pinyin')
+from lm_data import topics
+import re
+for item in Path('src/lm-phrases.txt').read_text(encoding='utf8').split():
+    key,word=re.fullmatch(r'([a-z]+)([一-鿿]+)',item).groups()
+    add(key,word,7.35+1.45*(len(word)-2))
+for key,word,cues in topics():
+    if word not in words[key]:add(key,word,11.1+1.6*(len(word)-2))
+# The reading kuai is largely restricted to compounds such as 会计.
+# Keep complete word edges intact and penalise only the isolated reading.
+if '会' in words['kuai']:words['kuai']['会']+=4
+for token in 'shi是 hui会 xiang想 ke可 hao好 yao要 neng能 gai该 xing行 dui对 gan敢 qu去 lai来'.split():
+    add(token[:-1]+'bu'+token[:-1],token[-1]+'不'+token[-1],7.8)
+for token in 'chang长 da大 hao好 xiao小 duo多 kuai快 man慢 gao高 yuan远 zhong重 nan难 duan短 xin新 jiu久'.split():
+    add('hen'+token[:-1]+'de','很'+token[-1]+'的',8.1)
+for token in 'hetang荷塘 gongyuan公园 xuexiao学校 chaoshi超市 loushang楼上 jiudian酒店 menkou门口 shudian书店'.split():
+    add('zai'+token[:-2],'在'+token[-2:],8.7)
+# Supplemental conversational trigrams and short collocations. Preserve
+# short English words, established alternatives, and explicit overrides.
+if Path('build/talk.tsv').exists():
+    for line in Path('build/talk.tsv').read_text(encoding='utf8').splitlines():
+        key,word,count=line.split('\t')
+        if key in protect or key in words and word in words[key]:continue
+        add(key,word,max(7.6,11.3-.88*math.log(int(count)/5))+2.35*(len(word)-2))
 # Data is memory-mapped by Windows as part of the DLL so processes share pages.
 index=bytearray()
 payload=bytearray()

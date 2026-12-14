@@ -24,7 +24,7 @@ function contextKey(token){
 function generalChoice(k){
  const row=history.get(k);
  // Accepting a contextual default must not silently turn it into the global default.
- return row?.scoped||(row?.kind==='A'&&localTerms.has(k))?undefined:row;
+ return row?.scoped||(row?.kind==='A'&&(localTerms.has(k)||topicMap.has(k)))?undefined:row;
 }
 function localChoice(k,token){
  const contexts=history.get(k)?.contexts;
@@ -109,6 +109,7 @@ function partialCandidates(key,beams){
  result.pending=pending;
  return result;
 }
+/*LOCAL_LM*/
 /*EXACT*/
 function fuzzy(k){
  if(!prefs.fuzzy||k.length>42)return [];
@@ -195,7 +196,10 @@ function candidates(k,before='',force=false){
  if(context)choices.push(({you:'有',can:'餐',he:'和'})[k]);
  const direct=Object.hasOwn(overrides,k)?overrides[k]:undefined;
  if(direct)choices.push(direct);
- const base=exact(k,userForced||!!known||context,!prefs.code&&!name.length&&!direct&&!localTerms.has(k));
+ const topic=!prefs.code&&!prefs.name&&!local&&!known&&zh?topicalChoice(k,before):undefined;
+ if(topic)choices.push(topic);
+ const base=exact(k,userForced||!!known||context,!prefs.code&&!name.length&&!direct&&!localTerms.has(k),
+                  prefs.code||prefs.name||known||topic||context?null:before);
  if(base.pending)return base;
  const alt=fuzzy(k).map(v=>({v,list:exact(v,false),common:Object.hasOwn(overrides,v)})).filter(it=>it.list.length||it.common).sort((a,b)=>Number(b.common)-Number(a.common));
  const extra=prefs.fuzzy?(group('@'+k)||[]).map(v=>v[0]):[];
@@ -220,6 +224,7 @@ function candidates(k,before='',force=false){
 }
 const connectors=new Set('i am in me you us my your the this that a an for to please can we need help will do it'.split(' '));
 const leadWords=new Set('confirm check help meeting feature solution english design ask call see send plan get try set fix app api add let now can'.split(' '));
+const techLeads=new Set('bug log pdf doc sql git web zip url ppt mac ios vpn cpu gpu usb'.split(' '));
 function englishBoundaries(key){
  // Explore only a short run of complete English words, never arbitrary splits.
  const ends=new Map([[0,{parts:0}]]);
@@ -229,7 +234,7 @@ function englishBoundaries(key){
   if(!state||state.parts>=9)continue;
   for(let j=i+1;j<=Math.min(key.length-1,i+18,48);j++){
    const word=text.slice(i,j);
-   if(leadWords.has(word)||(i&&connectors.has(word))||(word.length>=4&&en.has(word)&&!group(word))){
+   if(leadWords.has(word)||(!i&&techLeads.has(word))||(i&&connectors.has(word))||(word.length>=4&&en.has(word)&&!group(word))){
     if(!ends.has(j)||ends.get(j).parts>state.parts+1)ends.set(j,{parts:state.parts+1,word});
    }
   }

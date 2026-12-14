@@ -1,5 +1,10 @@
 """Emit static wide strings for the keyboard. Entries are sorted for binary search."""
 from pathlib import Path
+from lm_data import topics,model
+model()
+Path('build/topics.inc').write_text(''.join('    {L"%s",L"%s",L"%s"},\n'%row for row in topics()),encoding='utf-8')
+Path('build/semantic.inc').write_text(''.join('    {%du,L"%s"},\n'%((ord(w[0])<<16)+ord(w[1]),cues)
+    for w,cues in sorted((w,h) for _,w,h in topics() if len(w)==2)),encoding='utf-8')
 import re
 from collections import Counter
 rows=[]
