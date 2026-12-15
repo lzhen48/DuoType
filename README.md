@@ -1,49 +1,88 @@
 # DuoType
 
-个人中英混合输入法。使用英文键盘连续输入英文和拼音，按空格确认首选，或用方向键展开候选，再按 1–9 选词。
+Type English and Mandarin Pinyin in the same sentence without switching keyboards. DuoType keeps English words in place and suggests Chinese characters as you type. Press **Space** to accept the first suggestion or **1–9** to pick another.
 
-## 试用
+[Download the preview bundle](https://github.com/lzhen48/DuoType/releases/download/v0.2.0-preview/DuoType-v0.2.0-preview.zip) · [Browse individual downloads](https://github.com/lzhen48/DuoType/releases/tag/v0.2.0-preview) · [Build from source](BUILD.txt)
 
-[下载 v0.2.0-preview 完整试用包](https://github.com/lzhen48/DuoType/releases/download/v0.2.0-preview/DuoType-v0.2.0-preview.zip)，解压后任选一种方式试打。[新版发行页](https://github.com/lzhen48/DuoType/releases/tag/v0.2.0-preview)也提供单独的 Windows 程序和浏览器版。对照版本见 [v0.1.0-preview 发行页](https://github.com/lzhen48/DuoType/releases/tag/v0.1.0-preview)。
+![DuoType browser demo showing how Space converts zhege and henhao in an English sentence, then converts only the Pinyin part of confirmshijian.](docs/duotype-demo.gif)
 
-- 浏览器版直接打开 `DuoType-Browser.html`，输入功能限于当前页面的试打区。
-- Windows 64 位系统运行 `DuoType.exe` 即可打开桌面试打区。程序未签名，启动试打不会安装系统键盘。
-- 打开 `DuoType-盲测对比.html` 查看每一题在旧版、新版以及关闭神经模型后的排名，也可以用 CSV 查阅全部记录。
+## Try it
 
-| 输入 | 默认候选或操作结果 |
+- **Browser** — Open `DuoType-Browser.html` in Chrome or Edge. Typing works inside the page’s editor. You can use it offline on a Mac or PC.
+- **Windows x64** — Run `DuoType.exe` to open the desktop editor. The preview is unsigned. Opening the editor leaves your system keyboard settings unchanged. The optional system input method still needs installation testing.
+
+Use lowercase Pinyin without tone marks. Try these examples with the default settings.
+
+| Type | Result | What to notice |
+| --- | --- | --- |
+| `I think zhege solution henhao` | I think 这个 solution 很好 | English and Chinese can alternate within a sentence. |
+| `Let's confirmshijian` | Let's confirm时间 | Leave out the space before Pinyin. Press **2** to choose 事件 instead. |
+| `workshouji` | work手机 | DuoType keeps the English prefix. |
+| `zhognwen` | 中文 | It can correct transposed letters. |
+| `童年huiyi` | 童年回忆 | After “childhood,” the first suggestion means “memories.” |
+| `明天的huiyi` | 明天的会议 | After “tomorrow’s,” the same Pinyin suggests “meeting.” |
+
+### Keyboard shortcuts
+
+| Key | Action |
 | --- | --- |
-| `let's confirmshijian` | 空格选「let's confirm时间」，按 2 选「let's confirm事件」 |
-| `I think zhege solution henhao` | I think 这个 solution 很好 |
-| `zhognwen` | 中文 |
-| `workshouji` | work手机 |
-| `童年huiyi` / `明天的huiyi` | 童年回忆 / 明天的会议 |
+| **Space** or **Enter** | Confirm the highlighted suggestion |
+| **Arrow keys** | Expand the list, then move the highlight |
+| **1–9** | Choose a suggestion on the current page |
+| **Page Up / Page Down** | Browse more suggestions |
+| **Backspace** | Undo the last conversion immediately |
+| **Esc** | Keep the original letters |
+| **Alt + ← / →** | Move the cursor within the Pinyin in the preview editor |
 
-退格撤销刚才的转换。Page Up 和 Page Down 翻页，Alt 加左右方向键在试打区修改拼音。更多操作见[使用说明](使用说明.txt)。
+See the [full user guide in Chinese](使用说明.txt) for more shortcuts and personal dictionary settings.
 
-## 本地语言模型与盲测
+## Local processing and privacy
 
-桌面版和网页版内置同一份约 2.8 MB 的量化中文模型。模型根据每个字前后各最多四个字，对已有候选重新排序。新增的短语和语境提示也会影响候选。试试「用鼠标点youjian」和「没收到你的youjian」。个人词库仍在本机独立保存，输入时不需要联网、Python 或独立显卡。
+Both previews bundle the dictionary and a 2.8 MB quantized Mandarin language model. It uses up to four characters on either side to rerank existing suggestions. Typing works offline without Python or a dedicated GPU.
 
-在预先封存的 120 条新输入上，桌面版首选正确数从 58 增至 76，网页版从 59 增至 75。两版的连续长句都从 17/50 增至 21/50。保留新词库和语境提示，单独开启神经打分，两版各增加 8 条正确、退步 6 条。模型无法补出解码器没有生成的整句。首选出错时可展开候选，按数字选词。Windows 系统输入法组件尚未安装验证。
+The browser keeps learned choices in memory by default. You can opt into persistent browser storage. The Windows editor stores learned choices in the current user’s registry. Exported dictionaries are plain JSON. Keep them private.
 
-## 构建与回归测试
+The Windows editor checks for public vocabulary updates by default. The browser makes these checks optional. You can disable them in Settings. Updates request a fixed public list from GitHub without sending typed text or personal entries.
 
-环境、编译命令和完整复测步骤见 [BUILD.txt](BUILD.txt)。源码包已包含构建所需的模型和词典。浏览器版构建会把网页写到仓库旁的 `../outputs/New folder/`。
+## Preview results
 
-从仓库根目录构建两版后，在 Windows x64 运行以下命令。
+The [v0.2.0 preview](https://github.com/lzhen48/DuoType/releases/tag/v0.2.0-preview) was evaluated on 120 previously unseen inputs. The table counts how often the first suggestion matched the expected answer.
 
-```powershell
-python src/quality.py
-python src/lm_stability.py
+| Preview | [v0.1.0](https://github.com/lzhen48/DuoType/releases/tag/v0.1.0-preview) | v0.2.0 |
+| --- | ---: | ---: |
+| Windows | 58 / 120 | 76 / 120 |
+| Browser | 59 / 120 | 75 / 120 |
+
+Long sentences remain the hardest cases. Both previews improved from 17 to 21 correct first suggestions out of 50. The model can only rank phrases the decoder generates. With the updated dictionaries held constant, enabling the model helped on eight cases and hurt on six in each preview.
+
+The download bundle includes a side-by-side HTML report and CSV results. The [120 examples](src/blind-120.tsv) now serve as regression cases. Use fresh examples for future blind evaluations.
+
+## Build and test
+
+From the repository root, build the browser preview with Python 3. The project includes the model and dictionaries.
+
+```sh
+python3 src/browser-build.py
+```
+
+Open `../outputs/New folder/DuoType-Browser.html`. The build replaces any existing file at that path.
+
+Run the browser checks with Node.js 20 or later.
+
+```sh
+node src/browser-test.cjs
 node src/browser-dom-test.cjs
 node src/browser-hard-test.cjs
 node src/browser-hot-test.cjs
 ```
 
-`quality.py` 会检查曾经通过的用例是否出现退步。已知未通过的用例单独记录在 `src/quality-baseline.json`。下一轮盲测需另外准备新例句。
+For the Windows build and full comparison, follow [BUILD.txt](BUILD.txt). Once both previews are built on Windows x64, run the regression and model stability checks.
 
-## 数据与隐私
+```powershell
+python src/quality.py
+python src/lm_stability.py
+```
 
-输入和个人选词记忆在本机处理。浏览器默认仅保留本次会话，桌面版使用当前用户的 Windows 注册表。桌面试打程序默认定期检查公共热词表，网页端可选开启。更新功能只请求固定的词表地址。此仓库没有包含个人词典导出或下载的热词缓存。
+The regression check flags new misses against the [recorded baseline](src/quality-baseline.json). See [Notices.txt](Notices.txt) for dictionary sources and third-party terms.
 
-词典来源与第三方使用说明见 [Notices.txt](Notices.txt)。本项目用于个人试用。
+DuoType is a personal preview project.
