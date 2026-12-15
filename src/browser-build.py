@@ -32,7 +32,7 @@ for n in ['en','abbr','freq']:
  s=s.replace("'DATA_"+n.upper()+"'",json.dumps(t,ensure_ascii=False))
 s=s.replace("DATA_BINARY",base64.b64encode(Path('build/words.bin').read_bytes()).decode('ascii'))
 Path('build/engine-web.js').write_text(s,encoding='utf-8')
-if not Path('src/browser-settings.js').exists():exit()
+if '--engine-only' in sys.argv or not Path('src/browser-settings.js').exists():exit()
 s='(()=>{\n'+s+'\n'+read('src/browser-hot.js')+'\n'+read('src/browser-ui.js')+'\n'+read('src/browser-settings.js')+'\n})();'
 Path('build/browser.js').write_text(s,encoding='utf8')
 out=Path('../outputs/New folder/DuoType-Browser.html')

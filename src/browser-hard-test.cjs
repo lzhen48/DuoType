@@ -164,6 +164,49 @@ async function suite(){
  for(const s of ['Can you help me?', 'Let’s go!', 'checklist and checking ', 'I will confirm tomorrow.', 'https://example.org/shi '])test('plain',s,()=>{
   type(s);text(s);assert.equal(history.size,0);
  });
+ for(const k of 'women beijing shanghai wang chi long fan he you men ban die bang hang tan pen bin an gang pin min tie sun'.split(' '))test('mixed',k,()=>{
+  type(k);assert(!deck.hidden);const shown=deck.children[1].children.map(b=>b.title);assert(shown.length);
+  if(k==='women')assert.equal(shown[0],'我们');
+  if(k==='shanghai')assert(shown.includes('上海'));
+  key(' ');text(k+' ');assert.equal(history.size,0);
+ });
+ test('mixed','adjacent Chinese and English defaults',()=>{
+  paste('明天');type('women ');text('明天我们');
+  paste('我在');type('beijing ');text('明天我们我在北京');
+  loadText('');type('I love you ');text('I love you ');
+  loadText('');type('he is a man ');text('he is a man ');
+  loadText('');type('he-man, you!');text('he-man, you!');
+  loadText('');type('you');key('PageDown');assert.equal(page,1);
+  loadText('');type('women');key('Enter');text('women\n');
+  type('women1');text('women\nwomen1');
+  loadText('');type('women');key('ArrowDown');key(' ');text('我们');
+  loadText('帮我');type('check ');text('帮我 check ');
+ });
+ for(const k of 'women beijing shanghai wang chi long fan he you men ban die bang hang tan pen bin an gang pin min tie sun'.split(' '))test('digits',k+'2026',()=>{
+  type(k+'2026 ');text(k+'2026 ');assert.equal(history.size,0);
+ });
+ test('digits','expanded list and Chinese context still pick',()=>{
+  type('women');key('ArrowDown');key('1');text('我们');
+  loadText('明天');type('women1');text('明天我们');
+  loadText('');type('women-ish v2=3');text('women-ish v2=3');
+ });
+ test('capitals','Title-case pinyin keeps English, Chinese one ↓ away',()=>{
+  type('Women');assert(!deck.hidden);assert(deck.children[1].children.map(b=>b.title).includes('我们'));
+  key(' ');text('Women ');assert.equal(history.size,0);
+  type('Beijing2026 ');text('Women Beijing2026 ');
+  loadText('');type('Shanghai');key('ArrowDown');key(' ');text('上海');
+  loadText('我在');type('Beijing ');text('我在Beijing ');
+  for(const w of ['Hello','Kevin','Python','NBA','I']){loadText('');type(w);assert(deck.hidden,w);key(' ');text(w+' ')}
+  loadText('');type('Confirmshijian ');text('Confirm时间');
+ });
+ test('mixed','protected modes',()=>{
+  key('F4');type('women');assert(deck.hidden);key(' ');text('women ');
+  key('F4');key('F6');paste('我在');type('beijing ');text('women 我在beijing ');
+ });
+ test('code','programming terms',()=>{
+  key('F4');type('zhongwenzhushi');assert.equal(current().choices[0],'中文注释');
+  key(' ');text('中文注释');assert.equal(decode('yingwenzhushi')[0],'英文注释');
+ });
  test('keys','manual toggle and numpad',()=>{
   id('settingsOpen').click();id('pref-toggle').value='F2';id('pref-select').value='numpad';id('pref-confirm').value='Enter';id('apply').click();
   key('F2');type('shi2 ');text('shi2 ');key('F2');type('shi2 ');text('shi2 shi2 ');

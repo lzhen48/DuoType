@@ -184,27 +184,32 @@ function candidates(k,before='',force=false){
  if(!k||k.length>maxPinyin||prefs.language==='en'&&!force)return [];
  const token=contextOf(before),known=generalChoice(k),local=localChoice(k,token);
  const prev=before.trimEnd().slice(-1),zh=isZH(prev);
- const priorWord=before.trimEnd().match(/[a-z]+$/i)?.[0]?.toLowerCase();
+ const direct=Object.hasOwn(overrides,k)?overrides[k]:undefined;
  const context=zh&&((k==='you'&&'有我你他她还沒没不都也很想是要这上和'.includes(prev))||(k==='he'&&'我你他她'.includes(prev))||(k==='can'&&'早午晚'.includes(prev)));
  if(prefs.code&&!force&&(codeWords.has(k)||/[\x60@#/\\<>_$=]/.test(before.split(/\s/).slice(-1)[0])||/[\(\[]\s*$/.test(before)&&!known))return [];
  const a=prefs.abbr&&(!prefs.code||force)?abbr.get(k)||[]:[];
  const userForced=force||prefs.language==='zh'||prefs.name,short=!!(a.length&&Object.hasOwn(special,k));
- if(!userForced&&!known&&!local&&((en.has(k)&&!context&&!short)||k.length<2))return [];
- if((priorWord||known?.kind==='A')&&!context&&en.has(k)&&!userForced&&!short&&known?.kind!=='P')return [];
+ if(!userForced&&!known&&!local&&k.length<2)return [];
+ const english=!userForced&&!short&&en.has(k)&&known?.kind!=='P';
+ const shared=english&&!prefs.code&&!!(direct||group(k));
+ if(english&&!shared&&!context&&(!known&&!local||known?.kind==='A'||/[a-z]\s*$/i.test(before)))return [];
  const name=prefs.name?names(k):[];
  const choices=[known?.v,...name.slice(0,6),...(short?a.slice(0,2):[])];
  if(context)choices.push(({you:'有',can:'餐',he:'和'})[k]);
- const direct=Object.hasOwn(overrides,k)?overrides[k]:undefined;
  if(direct)choices.push(direct);
  const topic=!prefs.code&&!prefs.name&&!local&&!known&&zh?topicalChoice(k,before):undefined;
  if(topic)choices.push(topic);
- const base=exact(k,userForced||!!known||context,!prefs.code&&!name.length&&!direct&&!localTerms.has(k),
+ const base=exact(k,userForced||!!known||context||shared,!prefs.code&&!name.length&&!direct&&!localTerms.has(k),
                   prefs.code||prefs.name||known||topic||context?null:before);
  if(base.pending)return base;
+ if(prefs.code&&!local&&(!known||known.kind==='A')){
+  const term=base.slice(0,9).find(v=>/注释|变量|函数|参数|接口|调试/.test(v));
+  if(term)choices.unshift(term);
+ }
  const alt=fuzzy(k).map(v=>({v,list:exact(v,false),common:Object.hasOwn(overrides,v)})).filter(it=>it.list.length||it.common).sort((a,b)=>Number(b.common)-Number(a.common));
  const extra=prefs.fuzzy?(group('@'+k)||[]).map(v=>v[0]):[];
  const strong=alt.find(it=>it.common&&!direct&&(!group(k)||['zongwen','zongguo','sijie','senzhen','suru','sijian','sanghai'].includes(k)));
- const corrected=k.length<=42&&!known&&!short&&!direct&&!name.length&&!context&&prefs.correction&&!(a.length&&!base.length)?correct(k,false):null;
+ const corrected=!shared&&k.length<=42&&!known&&!short&&!direct&&!name.length&&!context&&prefs.correction&&!(a.length&&!base.length)?correct(k,false):null;
  let fix=corrected?.fixed;
  if(!base.length&&prefs.correction&&k.length>=6&&k.length<=42&&!fix&&!a.length&&!strong&&!direct){
   fix=frequent.find(w=>w.length>=7&&w[0]===k[0]&&withinTwo(k,w))||repairCompound(k);
@@ -216,6 +221,7 @@ function candidates(k,before='',force=false){
  choices.push(...a.slice(0,4),...name,...extra.slice(0,2),...base,...(fix?exact(fix):[]),...alt.flatMap(it=>it.list),...a,...extra);
  const regular=[...new Set(choices.filter(Boolean))];
  const result=rankWords(k,token,regular,known,local,name).slice(0,27);
+ if(shared&&!isZH(before.slice(-1)))result.keepEnglish=true;
  if(local&&result[0]===local)result.contextual=true;
  else if(localTerms.get(k)?.some(row=>row.v===result[0])||networkTerms.get(k)?.includes(result[0]))result.hot=true;
  else if(fix)result.fixed=fix;
@@ -269,6 +275,11 @@ function composition(key,before='',force=false){
   }
   if(!force&&bounds.some(([,part])=>leadWords.has(part.word)))return make(key,before,0,[]);
  }
- return make(key,before,0,key===whole?candidates(key,before,force):[]);
+ if(key===whole)return make(key,before,0,candidates(key,before,force));
+ // A capitalized pinyin word (Women, Shanghai) stays English on Space; its Chinese readings are one ↓ away.
+ if(!/^[A-Z][a-z]+$/.test(key)||prefs.code||prefs.language==='en'||!(group(whole)||Object.hasOwn(overrides,whole)||localTerms.has(whole)||history.has(whole)))return make(key,before,0,[]);
+ const list=candidates(whole,before,true);
+ if(list.length)list.keepEnglish=true;
+ return make(key,before,0,list);
 }
 function decode(k,before='',force=false){return composition(k,before,force).choices}

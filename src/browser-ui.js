@@ -22,6 +22,8 @@ function current(){
  if(prefs.code&&/[A-Za-z0-9/$._=()<>{}\[\]:]/.test(input.value.charAt(end)))return null;
  const part=composition(k,before,force);
  if(part.offset&&(at<start+part.offset||(!editing&&at===start+part.offset)))return null;
+ // Optional readings are visible, but only become confirmable after expansion.
+ if(part.choices.keepEnglish&&!expanded)return {start,end,...part,alternatives:part.choices,choices:[]};
  return {start:start+part.offset,end,...part};
 }
 function remember(k,v,kind='A',before=''){
@@ -91,7 +93,7 @@ function place(){
  deck.style.left=x+'px';deck.style.top=y+'px';
 }
 function changePage(to,t){
- if(to<0||to>=Math.ceil(t.choices.length/9))return;
+ if(to<0||to>=Math.ceil((t.alternatives||t.choices).length/9))return;
  page=to;active=page*9;expanded=true;render();
 }
 function render(){
@@ -99,7 +101,7 @@ function render(){
  deck.replaceChildren();deck.hidden=true;undoBtn.hidden=!recent;helper.hidden=true;
  status.textContent=recent?'已选「'+recent.v+'」':dismissed?'已保留原文':prefs.language==='en'?'纯英文':prefs.name?'人名优先':prefs.code?'编程模式':prefs.language==='zh'?'中文优先':'智能混输';
  if(!t||ime)return;
- const list=t.choices,entry=completion(t);
+ const list=t.alternatives||t.choices,entry=completion(t);
  if(entry){
   helper.hidden=false;helper.textContent=prefs.complete+'  '+entry[1].v;helper.onclick=()=>commit(t,entry[1].v,'',true,entry[0]);
  }else if(!list.length&&t.k.length>=2&&prefs.language!=='en'&&!prefs.code&&decode(t.k,t.before,true).length){
@@ -125,6 +127,7 @@ function render(){
  if(t.offset)status.textContent='保留英文 · 转换 '+t.k;
  if(t.pending)status.textContent='继续输入拼音 · '+t.pending;
  if(t.end>input.selectionEnd||editing)status.textContent='正在编辑　'+t.k+' · 空格确认整段';
+ if(t.alternatives)status.textContent='空格保留英文 · 按 ↓ 选中文';
  const grid=document.createElement('div');grid.className='wordbox';grid.setAttribute('role','group');grid.setAttribute('aria-label','候选词');
  const shown=list.slice(page*9,page*9+(expanded?9:3));
  deck.style.width=(Math.min(265,Math.max(94,41+17*Math.max(...shown.map(v=>v.length))))*3+12)+'px';
@@ -158,8 +161,8 @@ function handle(key,shift=false,numpad=false){
   const ent=completion(t);
   if(ent){commit(t,ent[1].v,'',true,ent[0]);return true}
  }
- if(t?.choices.length){
-  const list=t.choices;
+ const list=t?.alternatives||t?.choices;
+ if(list?.length){
   if(key==='Escape'){dismissed=true;render();return true}
   const delta={ArrowLeft:-1,ArrowRight:1,ArrowDown:3,ArrowUp:-3}[key];
   if(!shift&&delta){
@@ -168,14 +171,14 @@ function handle(key,shift=false,numpad=false){
    render();return true;
   }
   if(!shift&&key===prefs.more){expanded=!expanded;active=page*9;render();return true}
-  // Digits and operators in code are literal until the user opens the candidate grid.
-  if(prefs.code&&!expanded&&/^[1-9=-]$/.test(key))return false;
+  // Digits and operators in code, and after a word kept as English (women2026), are literal until the user opens the candidate grid.
+  if(prefs.code&&!expanded&&/^[1-9=-]$/.test(key)||t.alternatives&&/^[1-9=-]$/.test(key))return false;
   if(!shift&&[prefs.prev,prefs.next,'-','='].includes(key)&&list.length>9){
    changePage(page+([prefs.prev,'-'].includes(key)?-1:1),t);return true;
   }
   const number=/^[1-9]$/.test(key)?+key:0;
   if(number&&(prefs.select==='digits'||numpad)&&list[page*9+number-1]){commit(t,list[page*9+number-1],'',true);return true}
-  if(key===prefs.confirm||(prefs.confirm===' '&&key==='Enter')||Object.hasOwn(punctuation,key)){
+  if(!t.alternatives&&(key===prefs.confirm||(prefs.confirm===' '&&key==='Enter')||Object.hasOwn(punctuation,key))){
    if(prefs.code&&Object.hasOwn(punctuation,key))return false;
    commit(t,list[active],key,expanded||force);return true;
   }
